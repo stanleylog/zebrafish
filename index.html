@@ -395,6 +395,30 @@ blockquote em{font-style:normal;color:var(--blue)}
   .hero .eyebrow .dot{animation:none}
 }
 </style>
+<!-- 流量分析：只在正式域名启用，避免预览域名污染统计数据 -->
+<script>
+(function () {
+  var host = location.hostname;
+  if (host !== 'stanleylog.com' && host !== 'www.stanleylog.com') return;
+
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){ dataLayer.push(arguments); }
+  window.gtag = gtag;
+  gtag('js', new Date());
+  gtag('config', 'G-P1RL7C77E2');
+
+  var ga = document.createElement('script');
+  ga.async = true;
+  ga.src = 'https://www.googletagmanager.com/gtag/js?id=G-P1RL7C77E2';
+  document.head.appendChild(ga);
+
+  window._hmt = window._hmt || [];
+  var hm = document.createElement('script');
+  hm.async = true;
+  hm.src = 'https://hm.baidu.com/hm.js?481adac29b01c4869c3b1dce857d4cfe';
+  document.head.appendChild(hm);
+})();
+</script>
 </head>
 <body>
 
