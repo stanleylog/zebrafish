@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zebrafish — 键盘流的 macOS 文件管理器</title>
+<meta name="description" content="Zebrafish 是一款为 Mac 打造的键盘优先文件管理器。三栏浏览、Vim 风格键位、即时预览与可视化批量任务，让文件管理回到肌肉记忆。">
+<meta name="theme-color" content="#07111f">
+<script>document.documentElement.classList.add('js');</script>
+<style>
+:root{
+  --night:#07111f;
+  --night-2:#0b192b;
+  --night-3:#0e2035;
+  --paper:#f3f5f8;
+  --paper-2:#e9edf2;
+  --white:#fff;
+  --ink:#0d1726;
+  --muted:#5c6a7c;
+  --faint:#8e9aaa;
+  --line:#dfe4ea;
+  --blue:#2f6fe4;
+  --teal:#18c5b0;
+  --mint:#8de8dc;
+  --orange:#f5a524;
+  --max:1220px;
+  --radius:20px;
+  --mono:"SF Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","PingFang SC","Hiragino Sans GB","Helvetica Neue",sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+button{font:inherit}
+::selection{background:var(--teal);color:#04131a}
+.wrap{width:min(var(--max),calc(100% - 48px));margin:0 auto}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:9px;
+  font-family:var(--mono);font-size:10.5px;font-weight:600;
+  letter-spacing:.16em;text-transform:uppercase;color:var(--blue);
+}
+.eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 4px rgba(24,197,176,.13)}
+.reveal.in{animation:revealIn .72s cubic-bezier(.2,.7,.2,1) both}
+@keyframes revealIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+
+/* ---------- nav ---------- */
+.nav{
+  position:sticky;top:0;z-index:50;
+  background:rgba(7,17,31,.74);
+  border-bottom:1px solid rgba(255,255,255,.07);
+  -webkit-backdrop-filter:blur(20px) saturate(150%);
+  backdrop-filter:blur(20px) saturate(150%);
+  transition:background .25s ease,border-color .25s ease;
+}
+.nav.scrolled{background:rgba(7,17,31,.94);border-bottom-color:rgba(255,255,255,.12)}
+.nav-in{height:68px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.brand{display:flex;align-items:center;gap:11px;color:#fff;min-width:0}
+.brand img{width:31px;height:31px;object-fit:contain}
+.brand .brand-text{display:flex;align-items:baseline;gap:8px;white-space:nowrap}
+.brand strong{font-size:15px;font-weight:650;letter-spacing:-.02em}
+.brand .brand-sub{font-family:var(--mono);font-size:9px;letter-spacing:.13em;color:rgba(255,255,255,.42)}
+.nav-links{display:flex;align-items:center;gap:28px}
+.nav-links a{font-size:12.5px;color:rgba(255,255,255,.58);transition:color .18s ease}
+.nav-links a:hover{color:#fff}
+.nav-cta{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:9px 14px;border:1px solid rgba(255,255,255,.16);border-radius:9px;
+  color:#fff;font-size:12px;background:rgba(255,255,255,.04);
+  transition:background .2s ease,border-color .2s ease;
+}
+.nav-cta:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.3)}
+.nav-cta .arrow{font-family:var(--mono);font-size:13px;color:var(--mint)}
+
+/* ---------- hero ---------- */
+.hero{
+  position:relative;overflow:hidden;color:#fff;
+  background:
+    radial-gradient(900px 500px at 78% 18%,rgba(24,197,176,.13),transparent 62%),
+    radial-gradient(720px 460px at 12% 88%,rgba(47,111,228,.18),transparent 64%),
+    linear-gradient(180deg,#07111f 0%,#091625 62%,#081422 100%);
+  padding:88px 0 84px;
+}
+.hero:before{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.55;
+  background-image:
+    linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+  background-size:56px 56px;
+  -webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,.9),transparent 92%);
+  mask-image:linear-gradient(to bottom,rgba(0,0,0,.9),transparent 92%);
+}
+.hero:after{
+  content:"";position:absolute;width:1px;height:1px;border-radius:50%;
+  left:72%;top:34%;box-shadow:0 0 180px 70px rgba(141,232,220,.12);
+  pointer-events:none;
+}
+.hero-in{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1.12fr;gap:56px;align-items:center}
+.hero-copy{max-width:560px}
+.hero .eyebrow{color:var(--mint)}
+.hero .eyebrow .dot{animation:pulse 2.8s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 4px rgba(24,197,176,.10)}50%{box-shadow:0 0 0 7px rgba(24,197,176,.03)}}
+h1{
+  margin:24px 0 22px;font-size:clamp(48px,6.2vw,82px);line-height:1.07;
+  letter-spacing:-.055em;font-weight:700;
+}
+h1 em{
+  font-style:normal;
+  background:linear-gradient(100deg,#9af4e7 0%,#5ec9ff 54%,#86a0ff 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hero-lede{max-width:500px;margin:0;color:rgba(255,255,255,.64);font-size:15.5px;line-height:1.85}
+.hero-lede strong{color:rgba(255,255,255,.9);font-weight:550}
+.hero-actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:32px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  min-height:46px;padding:0 19px;border-radius:11px;font-size:13px;font-weight:600;
+  transition:transform .2s ease,box-shadow .2s ease,background .2s ease;
+}
+.btn:hover{transform:translateY(-1px)}
+.btn-primary{background:var(--teal);color:#041519;box-shadow:0 12px 30px rgba(24,197,176,.2)}
+.btn-primary:hover{box-shadow:0 16px 34px rgba(24,197,176,.3)}
+.btn-ghost{border:1px solid rgba(255,255,255,.16);color:rgba(255,255,255,.82);background:rgba(255,255,255,.03)}
+.btn-ghost:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.3)}
+.btn .arrow{font-family:var(--mono);font-size:15px;line-height:1}
+.hero-meta{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:24px;font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;color:rgba(255,255,255,.36)}
+.hero-meta span{white-space:nowrap}
+.hero-meta i{width:3px;height:3px;border-radius:50%;background:rgba(255,255,255,.25);font-style:normal}
+
+/* hero window */
+.hero-visual{position:relative;min-width:0;perspective:1500px}
+.window{
+  position:relative;border-radius:16px;overflow:hidden;background:#0e1c2f;
+  border:1px solid rgba(255,255,255,.13);
+  box-shadow:0 46px 100px rgba(0,0,0,.5),0 12px 30px rgba(0,0,0,.28);
+  transform:rotateY(-2.6deg) rotateX(1deg);
+  transition:transform .6s cubic-bezier(.2,.7,.2,1);
+}
+.hero-visual:hover .window{transform:rotateY(0) rotateX(0)}
+.window-bar{
+  height:38px;display:flex;align-items:center;gap:8px;padding:0 13px;
+  background:linear-gradient(180deg,#122238,#0d1a2c);
+  border-bottom:1px solid rgba(255,255,255,.08);
+}
+.traffic{display:flex;align-items:center;gap:6px}
+.traffic i{display:block;width:9px;height:9px;border-radius:50%}
+.traffic i:nth-child(1){background:#ff6258}.traffic i:nth-child(2){background:#ffbe2f}.traffic i:nth-child(3){background:#28c840}
+.window-title{flex:1;text-align:center;font-family:var(--mono);font-size:9.5px;letter-spacing:.04em;color:rgba(255,255,255,.38);transform:translateX(-22px)}
+.window-tools{display:flex;gap:4px}
+.window-tools i{display:block;width:6px;height:6px;border-radius:2px;background:rgba(255,255,255,.14)}
+.window img{width:100%;height:auto}
+.float{
+  position:absolute;z-index:2;border:1px solid rgba(255,255,255,.14);
+  background:rgba(10,22,37,.78);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  box-shadow:0 18px 50px rgba(0,0,0,.34);border-radius:12px;
+}
+.float-a{left:-28px;bottom:46px;padding:11px 13px;display:flex;align-items:center;gap:10px}
+.float-a .mini-icon{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;background:rgba(24,197,176,.12);color:var(--mint);font-family:var(--mono);font-size:11px}
+.float-a b{display:block;font-size:11px;font-weight:600;color:#eaf6f4}
+.float-a span{display:block;margin-top:1px;font-size:9.5px;color:rgba(255,255,255,.42)}
+.float-b{right:-18px;top:64px;padding:10px 12px;display:flex;align-items:center;gap:8px}
+.float-b .kbd{height:26px;min-width:48px;padding:0 7px;border-radius:5px;background:#f4f7f9;color:#172435;border-color:#cbd5df;box-shadow:0 2px 0 #aebbc8;font-size:9px}
+.float-b span{font-size:10px;color:rgba(255,255,255,.6);white-space:nowrap}
+
+/* ---------- marquee ---------- */
+.strip{background:#0a1525;border-top:1px solid rgba(255,255,255,.07);border-bottom:1px solid rgba(255,255,255,.07);overflow:hidden}
+.strip-track{display:flex;width:max-content;animation:marquee 34s linear infinite}
+.strip-item{display:flex;align-items:center;gap:26px;padding:13px 0 13px 26px;white-space:nowrap;font-family:var(--mono);font-size:9.5px;letter-spacing:.17em;color:rgba(255,255,255,.34)}
+.strip-item b{color:rgba(141,232,220,.72);font-weight:500}
+.strip-item i{color:rgba(255,255,255,.14);font-style:normal}
+@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* ---------- section basics ---------- */
+.section{padding:108px 0}
+.section-head{display:grid;grid-template-columns:1.1fr .72fr;gap:48px;align-items:end;margin-bottom:42px}
+.section-head h2{margin:14px 0 0;font-size:clamp(34px,4vw,48px);line-height:1.14;letter-spacing:-.045em;font-weight:650}
+.section-head p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.85;max-width:390px;justify-self:end}
+.section-head p strong{color:var(--ink);font-weight:550}
+
+/* ---------- bento ---------- */
+.bento{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+.card{
+  position:relative;overflow:hidden;border:1px solid var(--line);border-radius:18px;
+  background:var(--white);padding:28px;min-height:260px;
+}
+.card .num{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;color:var(--faint)}
+.card h3{margin:13px 0 9px;font-size:22px;letter-spacing:-.035em;font-weight:620}
+.card p{margin:0;font-size:13px;line-height:1.75;color:var(--muted);max-width:460px}
+.card.dark{background:linear-gradient(145deg,#0d1c30,#0a1627);border-color:rgba(255,255,255,.1);color:#fff}
+.card.dark .num{color:rgba(255,255,255,.32)}
+.card.dark p{color:rgba(255,255,255,.56)}
+.span-7{grid-column:span 7}
+.span-5{grid-column:span 5}
+.accent-teal{color:var(--teal)}
+.accent-blue{color:var(--blue)}
+.accent-orange{color:var(--orange)}
+
+/* mini three pane */
+.mini-app{
+  display:grid;grid-template-columns:.72fr 1.1fr .92fr;gap:1px;
+  height:168px;margin-top:24px;border-radius:10px;overflow:hidden;
+  background:#203249;border:1px solid rgba(255,255,255,.09);
+}
+.mini-col{background:#0f1e32;padding:10px 9px;min-width:0}
+.mini-col-head{display:flex;align-items:center;justify-content:space-between;font-family:var(--mono);font-size:7px;letter-spacing:.08em;color:rgba(255,255,255,.26);margin-bottom:8px}
+.mini-row{display:flex;align-items:center;gap:5px;height:18px;font-size:8px;color:rgba(255,255,255,.56);white-space:nowrap;overflow:hidden}
+.mini-row.focus{background:rgba(47,111,228,.32);border-radius:3px;color:#dcecff;margin:0 -3px;padding:0 3px}
+.mini-row.marked{color:#ff9e9e}
+.mini-folder{width:7px;height:7px;border-radius:1.5px;background:#62a9ff;flex:none;opacity:.8}
+.mini-file{width:7px;height:8px;border-radius:1px;background:rgba(255,255,255,.3);flex:none}
+.mini-line{height:4px;border-radius:2px;background:rgba(255,255,255,.12)}
+.mini-preview{background:#0c192a}
+.mini-preview-title{font-size:8px;font-weight:600;color:#d8e7f7;margin-bottom:7px}
+.mini-preview .mini-line{margin-bottom:5px}
+.mini-preview .mini-line.w80{width:80%}.mini-preview .mini-line.w60{width:60%}.mini-preview .mini-line.w90{width:90%}
+.mini-preview .mini-line.teal{background:rgba(24,197,176,.48)}
+
+/* key card */
+.key-row{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 14px}
+.kbd{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:38px;height:38px;padding:0 10px;border-radius:8px;
+  border:1px solid #cbd5df;background:linear-gradient(180deg,#fff,#eef2f6);
+  box-shadow:0 2px 0 #b6c2ce,0 3px 7px rgba(15,30,50,.07);
+  color:#172435;font-family:var(--mono);font-size:12px;font-weight:600;line-height:1;
+}
+.key-row .kbd:nth-child(2n){transform:translateY(2px)}
+.key-caption{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--faint)}
+.key-caption b{color:var(--ink);font-weight:550}
+.key-caption .line{width:18px;height:1px;background:var(--line)}
+
+/* preview card */
+.doc-mini{
+  margin-top:22px;border:1px solid var(--line);border-radius:10px;background:#fbfcfd;
+  padding:15px 16px;box-shadow:0 12px 26px rgba(20,40,70,.05);
+}
+.doc-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px}
+.doc-top span{font-family:var(--mono);font-size:8px;letter-spacing:.08em;color:var(--faint)}
+.doc-dot{display:flex;gap:4px}
+.doc-dot i{display:block;width:5px;height:5px;border-radius:50%;background:#dbe2ea}
+.doc-title{font-size:16px;font-weight:650;letter-spacing:-.02em;margin-bottom:5px}
+.doc-sub{font-size:10px;color:var(--muted);line-height:1.6;margin-bottom:9px}
+.doc-bullet{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:9.5px;color:#5a6879}
+.doc-bullet i{display:block;width:4px;height:4px;border-radius:50%;background:var(--teal);flex:none}
+.code-mini{
+  display:block;margin-top:22px;border-radius:10px;padding:16px 17px;
+  background:#0b1829;color:#a7e9df;font-family:var(--mono);font-size:10.5px;line-height:1.8;
+  overflow:auto;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);
+}
+.code-mini .c{color:#657c95}.code-mini .k{color:#8fb8ff}.code-mini .s{color:#ffd28a}
+.code-mini .p{color:#8de8dc}
+
+/* metrics */
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);margin-top:18px;border:1px solid var(--line);border-radius:16px;background:#fff;overflow:hidden}
+.metric{padding:23px 22px;border-right:1px solid var(--line)}
+.metric:last-child{border-right:0}
+.metric strong{display:block;font-family:var(--mono);font-size:28px;line-height:1;letter-spacing:-.04em;font-weight:600;color:var(--ink)}
+.metric strong small{font-size:11px;letter-spacing:0;color:var(--faint);margin-left:2px}
+.metric span{display:block;margin-top:8px;font-size:10.5px;color:var(--faint)}
+
+/* ---------- statement ---------- */
+.statement{background:var(--paper-2);padding:104px 0}
+.statement-in{display:grid;grid-template-columns:1.06fr .94fr;gap:72px;align-items:center}
+.statement .eyebrow{color:var(--blue)}
+blockquote{margin:18px 0 0;font-size:clamp(34px,4.2vw,52px);line-height:1.18;letter-spacing:-.05em;font-weight:620}
+blockquote em{font-style:normal;color:var(--blue)}
+.statement-copy p{margin:20px 0 0;color:var(--muted);font-size:13.5px;line-height:1.9;max-width:470px}
+.anchors{display:grid;gap:0;border-top:1px solid #d4dae2}
+.anchor{display:grid;grid-template-columns:36px 1fr;gap:14px;padding:20px 0;border-bottom:1px solid #d4dae2}
+.anchor .n{font-family:var(--mono);font-size:10px;color:var(--blue);padding-top:2px}
+.anchor h4{margin:0 0 5px;font-size:14px;letter-spacing:-.02em;font-weight:620}
+.anchor p{margin:0;color:var(--muted);font-size:12px;line-height:1.65}
+
+/* ---------- keys ---------- */
+.keys{position:relative;overflow:hidden;background:var(--night);color:#fff;padding:104px 0}
+.keys:before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(700px 380px at 88% 28%,rgba(24,197,176,.12),transparent 68%),
+             radial-gradient(600px 360px at 8% 92%,rgba(47,111,228,.14),transparent 70%);
+}
+.keys-in{position:relative;display:grid;grid-template-columns:.9fr 1.1fr;gap:72px;align-items:center}
+.keys .eyebrow{color:var(--mint)}
+.keys h2{margin:15px 0 16px;font-size:clamp(34px,4vw,48px);line-height:1.13;letter-spacing:-.05em;font-weight:620}
+.keys-copy p{margin:0;color:rgba(255,255,255,.56);font-size:13.5px;line-height:1.85;max-width:390px}
+.keys-note{display:flex;align-items:center;gap:8px;margin-top:24px;font-family:var(--mono);font-size:9.5px;color:rgba(255,255,255,.32)}
+.keys-note i{width:15px;height:1px;background:rgba(255,255,255,.2);font-style:normal}
+.key-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.key-tile{border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.035);border-radius:11px;padding:13px 10px 11px;min-height:86px;display:flex;flex-direction:column;justify-content:space-between;transition:background .2s ease,border-color .2s ease,transform .2s ease}
+.key-tile:hover{background:rgba(255,255,255,.075);border-color:rgba(141,232,220,.28);transform:translateY(-2px)}
+.key-tile .kbd{background:linear-gradient(180deg,#f7fafc,#dfe7ef);border-color:#b6c4d1;box-shadow:0 3px 0 #93a5b6;color:#132235;min-width:0;width:100%;height:38px;font-size:14px}
+.key-tile small{display:block;margin-top:9px;font-family:var(--mono);font-size:8.5px;letter-spacing:.03em;color:rgba(255,255,255,.36);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.key-tile.wide{grid-column:span 2}
+
+/* ---------- final ---------- */
+.final{padding:100px 0 84px}
+.final-card{
+  position:relative;overflow:hidden;border-radius:26px;padding:60px 64px;color:#fff;
+  background:
+    radial-gradient(620px 340px at 90% 8%,rgba(24,197,176,.22),transparent 70%),
+    radial-gradient(540px 320px at 4% 100%,rgba(47,111,228,.25),transparent 72%),
+    linear-gradient(140deg,#0a1626,#0b2031 68%,#0a2a31);
+  border:1px solid rgba(255,255,255,.1);
+}
+.final-card:after{
+  content:"";position:absolute;right:-40px;bottom:-90px;width:330px;height:330px;border-radius:50%;
+  border:1px solid rgba(141,232,220,.14);box-shadow:0 0 0 44px rgba(141,232,220,.035),0 0 0 88px rgba(141,232,220,.02);
+  pointer-events:none;
+}
+.final-top{display:flex;align-items:center;gap:16px;margin-bottom:25px}
+.final-top img{width:58px;height:58px;object-fit:contain}
+.final-top span{font-family:var(--mono);font-size:9.5px;letter-spacing:.15em;color:rgba(255,255,255,.34)}
+.final h2{position:relative;z-index:1;margin:0;max-width:690px;font-size:clamp(36px,4.8vw,58px);line-height:1.12;letter-spacing:-.055em;font-weight:650}
+.final h2 em{font-style:normal;color:var(--mint)}
+.final p{position:relative;z-index:1;margin:18px 0 0;max-width:510px;color:rgba(255,255,255,.56);font-size:13.5px;line-height:1.85}
+.final-actions{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:10px;margin-top:29px}
+.final-note{position:relative;z-index:1;margin-top:21px;font-family:var(--mono);font-size:9px;letter-spacing:.04em;color:rgba(255,255,255,.28)}
+.final-note b{color:rgba(141,232,220,.66);font-weight:500}
+.coming-soon{position:relative;z-index:1;display:inline-flex;align-items:center;gap:10px;margin-top:25px;padding:10px 15px;border:1px solid rgba(141,232,220,.24);border-radius:999px;background:rgba(24,197,176,.09);color:var(--mint);font-family:var(--mono);font-size:11px;letter-spacing:.1em}
+.coming-soon i{display:block;width:6px;height:6px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 4px rgba(24,197,176,.12);animation:pulse 2.8s ease-in-out infinite}
+.coming-soon b{font-weight:600;color:#dffff9}
+.coming-soon span{color:rgba(255,255,255,.4)}
+
+/* ---------- footer ---------- */
+.footer{padding:0 0 34px;color:var(--faint)}
+.footer-in{display:flex;align-items:center;justify-content:space-between;gap:20px;border-top:1px solid var(--line);padding-top:22px}
+.footer-brand{display:flex;align-items:center;gap:9px}
+.footer-brand img{width:20px;height:20px;object-fit:contain;opacity:.8}
+.footer-brand span{font-size:11px;color:var(--muted)}
+.footer-meta{display:flex;align-items:center;gap:18px;font-family:var(--mono);font-size:9px;letter-spacing:.04em;color:var(--faint)}
+.footer-meta a:hover{color:var(--ink)}
+
+/* ---------- responsive ---------- */
+@media (max-width:1100px){
+  .hero-in{gap:34px}
+  .float-a{left:-12px;bottom:28px}
+  .float-b{right:-8px;top:38px}
+  .statement-in,.keys-in{gap:44px}
+}
+@media (max-width:900px){
+  .wrap{width:min(var(--max),calc(100% - 36px))}
+  .nav-links{display:none}
+  .hero{padding:68px 0 70px}
+  .hero-in{grid-template-columns:1fr;gap:44px}
+  .hero-copy{max-width:620px}
+  h1{font-size:clamp(46px,9vw,68px)}
+  .hero-visual{max-width:720px;width:100%;margin:0 auto}
+  .section{padding:82px 0}
+  .section-head{grid-template-columns:1fr;gap:18px}
+  .section-head p{justify-self:start}
+  .span-7,.span-5{grid-column:span 12}
+  .metrics{grid-template-columns:repeat(2,1fr)}
+  .metric:nth-child(2){border-right:0}
+  .metric:nth-child(1),.metric:nth-child(2){border-bottom:1px solid var(--line)}
+  .statement,.keys{padding:82px 0}
+  .statement-in,.keys-in{grid-template-columns:1fr;gap:38px}
+  .statement-copy{max-width:640px}
+  .key-grid{max-width:560px}
+  .final-card{padding:44px 34px}
+  .final-card:after{right:-120px;bottom:-130px}
+}
+@media (max-width:560px){
+  .wrap{width:calc(100% - 28px)}
+  .nav-in{height:60px}
+  .brand-sub{display:none}
+  .nav-cta{font-size:11px;padding:8px 10px}
+  h1{font-size:45px;letter-spacing:-.045em}
+  .hero-lede{font-size:14px}
+  .hero-actions .btn{flex:1 1 auto}
+  .float{display:none}
+  .window{transform:none;border-radius:12px}
+  .window-bar{height:32px}
+  .window-title{font-size:8px}
+  .strip-item{font-size:8.5px}
+  .card{padding:22px;min-height:0}
+  .key-grid{grid-template-columns:repeat(2,1fr)}
+  .key-tile.wide{grid-column:span 2}
+  .metrics{grid-template-columns:1fr 1fr}
+  .metric{padding:19px 16px}
+  .metric strong{font-size:23px}
+  .final{padding:70px 0 56px}
+  .final-card{padding:34px 24px;border-radius:20px}
+  .final-top img{width:46px;height:46px}
+  .footer-in{flex-direction:column;align-items:flex-start}
+  .footer-meta{flex-wrap:wrap;gap:10px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .strip-track{animation:none}
+  .reveal.in{animation:none}
+  .window,.hero-visual:hover .window{transform:none;transition:none}
+  .hero .eyebrow .dot{animation:none}
+}
+</style>
+</head>
+<body>
+
+<header class="nav" id="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top" aria-label="Zebrafish 首页">
+      <img src="assets/zebrafish-icon.png" alt="Zebrafish 图标">
+      <span class="brand-text"><strong>Zebrafish</strong><span class="brand-sub">FOR MACOS</span></span>
+    </a>
+    <nav class="nav-links" aria-label="主导航">
+      <a href="#features"><span>功能</span></a>
+      <a href="#keys"><span>键位</span></a>
+      <a href="#design"><span>设计</span></a>
+      <a href="#start"><span>开始</span></a>
+    </nav>
+      </div>
+</header>
+
+<main id="top">
+
+  <section class="hero">
+    <div class="wrap hero-in">
+      <div class="hero-copy reveal">
+        <div class="eyebrow"><span class="dot"></span><span>KEYBOARD-FIRST FILE MANAGER</span></div>
+        <h1>把文件管理，<br><em>交还给键盘。</em></h1>
+        <p class="hero-lede">Zebrafish 是一款为 Mac 打造的键盘优先文件管理器。三栏浏览、Vim 风格键位、即时预览与可视化批量任务，让 Finder 里来回点击的路径，压缩成几次按键。</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#features"><span>浏览功能</span><span class="arrow">↓</span></a>
+        </div>
+        <div class="hero-meta">
+          <span>macOS 13+</span><i></i><span>Swift / AppKit</span><i></i><span>3.4 MB</span><i></i><span>Apple Silicon</span>
+        </div>
+      </div>
+
+      <div class="hero-visual reveal">
+        <div class="window">
+          <div class="window-bar">
+            <div class="traffic"><i></i><i></i><i></i></div>
+            <div class="window-title">Zebrafish — README.md</div>
+            <div class="window-tools"><i></i><i></i><i></i></div>
+          </div>
+          <img src="assets/zebrafish-app.png" alt="Zebrafish 三栏文件管理界面：父目录、文件列表与 Markdown 预览" loading="eager" decoding="async">
+        </div>
+        <div class="float float-a">
+          <span class="mini-icon">j/k</span>
+          <span><b>移动焦点</b><span>手不离键盘</span></span>
+        </div>
+        <div class="float float-b">
+          <span class="kbd">SPACE</span>
+          <span>标记 · 可累加</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="strip" aria-hidden="true">
+    <div class="strip-track">
+      <div class="strip-item"><b>TRI-PANE</b><i>·</i><span>父目录 / 当前目录 / 预览</span></div>
+      <div class="strip-item"><b>VIM KEYS</b><i>·</i><span>j k h l · gg gh gd gt</span></div>
+      <div class="strip-item"><b>PREVIEW</b><i>·</i><span>Markdown / PDF / Image / Code / Archive</span></div>
+      <div class="strip-item"><b>KEYMAP DSL</b><i>·</i><span>一份配置 · 全部入口</span></div>
+      <div class="strip-item"><b>NATIVE</b><i>·</i><span>Swift + AppKit · 3.4 MB</span></div>
+      <div class="strip-item"><b>TRI-PANE</b><i>·</i><span>父目录 / 当前目录 / 预览</span></div>
+      <div class="strip-item"><b>VIM KEYS</b><i>·</i><span>j k h l · gg gh gd gt</span></div>
+      <div class="strip-item"><b>PREVIEW</b><i>·</i><span>Markdown / PDF / Image / Code / Archive</span></div>
+      <div class="strip-item"><b>KEYMAP DSL</b><i>·</i><span>一份配置 · 全部入口</span></div>
+      <div class="strip-item"><b>NATIVE</b><i>·</i><span>Swift + AppKit · 3.4 MB</span></div>
+    </div>
+  </div>
+
+  <section class="section" id="features">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div>
+          <div class="eyebrow"><span class="dot"></span><span>01 / WHY ZEBRAFISH</span></div>
+          <h2>少一点路径，<br>多一点肌肉记忆。</h2>
+        </div>
+        <p>不是把 Finder 换一层皮，而是重新安排<strong>视线、焦点与操作</strong>的顺序。你看到什么，下一步就能直接做什么。</p>
+      </div>
+
+      <div class="bento">
+        <article class="card dark span-7 reveal">
+          <span class="num">01 / TRI-PANE</span>
+          <h3>三栏同屏，<br>上下文不离开视野。</h3>
+          <p>左侧父目录、中间当前目录、右侧预览。进入文件夹时，你知道自己从哪里来；选中文件时，内容已经在前方展开。</p>
+          <div class="mini-app" aria-hidden="true">
+            <div class="mini-col">
+              <div class="mini-col-head"><span>PARENT</span><span>3</span></div>
+              <div class="mini-row"><span class="mini-folder"></span><span>Projects</span></div>
+              <div class="mini-row focus"><span class="mini-folder"></span><span>Workspace</span></div>
+              <div class="mini-row"><span class="mini-folder"></span><span>Archive</span></div>
+            </div>
+            <div class="mini-col">
+              <div class="mini-col-head"><span>NAME</span><span>SIZE</span></div>
+              <div class="mini-row"><span class="mini-folder"></span><span>design</span><span style="margin-left:auto;opacity:.35">—</span></div>
+              <div class="mini-row"><span class="mini-folder"></span><span>src</span><span style="margin-left:auto;opacity:.35">—</span></div>
+              <div class="mini-row"><span class="mini-file"></span><span>keymap.dsl</span><span style="margin-left:auto;opacity:.35">158 B</span></div>
+              <div class="mini-row focus marked"><span class="mini-file"></span><span>README.md</span><span style="margin-left:auto;opacity:.5">738 B</span></div>
+            </div>
+            <div class="mini-col mini-preview">
+              <div class="mini-col-head"><span>PREVIEW</span><span>MD</span></div>
+              <div class="mini-preview-title">Zebrafish</div>
+              <div class="mini-line w90"></div>
+              <div class="mini-line w60"></div>
+              <div class="mini-line teal w80"></div>
+              <div class="mini-line w90"></div>
+              <div class="mini-line w60"></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card span-5 reveal">
+          <span class="num">02 / KEYBOARD</span>
+          <h3>Vim 的节奏，<br>Mac 的手感。</h3>
+          <p>j / k 移动，h / l 进出，Space 标记，/ 搜索。会 Vim 的人直接上手，不会的人也能用鼠标走完同一条路。</p>
+          <div class="key-row" aria-hidden="true">
+            <span class="kbd">j</span><span class="kbd">k</span><span class="kbd">h</span><span class="kbd">l</span><span class="kbd">Space</span>
+          </div>
+          <div class="key-caption"><span class="line"></span><span><b>移动 / 进出 / 标记</b> · 不用离开主键区</span></div>
+        </article>
+
+        <article class="card span-5 reveal">
+          <span class="num">03 / PREVIEW</span>
+          <h3>选中，就已经看到。</h3>
+          <p>Markdown 直接渲染，图片按比例展开，PDF 多页浏览，代码带语法高亮。预览不是附属栏，是主界面的一部分。</p>
+          <div class="doc-mini" aria-hidden="true">
+            <div class="doc-top"><span>README.md · RENDERED</span><span class="doc-dot"><i></i><i></i><i></i></span></div>
+            <div class="doc-title">键盘流的 macOS 文件管理器</div>
+            <div class="doc-sub">三栏浏览、即时预览、可视批量任务。把来回点击的路径，压缩成几次按键。</div>
+            <div class="doc-bullet"><i></i><span>Markdown / PDF / 图片 / 代码</span></div>
+            <div class="doc-bullet"><i></i><span>压缩包逐层浏览，不离开当前窗口</span></div>
+          </div>
+        </article>
+
+        <article class="card span-7 reveal">
+          <span class="num">04 / KEYMAP DSL</span>
+          <h3>把键盘，改成你的。</h3>
+          <p>一份 <span class="accent-teal">keymap</span> 配置，同时驱动键盘分发、菜单快捷键、状态栏键帽、帮助文本与动作面板。改一处，整台机器跟着变。</p>
+          <code class="code-mini"><span class="c">// ~/.config/zebrafish/config.dsl</span><br><span class="k">keymap</span> {<br>&nbsp;&nbsp;<span class="p">moveDown</span> <span class="s">"j"</span><br>&nbsp;&nbsp;<span class="p">moveUp</span> <span class="s">"k"</span><br>&nbsp;&nbsp;<span class="p">goInto</span> <span class="s">"l"</span><br>&nbsp;&nbsp;<span class="p">select</span> <span class="s">"Space"</span><br>&nbsp;&nbsp;<span class="p">quickMode</span> <span class="s">","</span><br>}</code>
+        </article>
+      </div>
+
+      <div class="metrics reveal">
+        <div class="metric"><strong>3.4<small>MB</small></strong><span>原生应用体积</span></div>
+        <div class="metric"><strong>100<small>%</small></strong><span>文件留在本机</span></div>
+        <div class="metric"><strong>13<small>+</small></strong><span>macOS 最低版本</span></div>
+        <div class="metric"><strong>0</strong><span>Electron / WebView</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="statement" id="design">
+    <div class="wrap statement-in">
+      <div class="statement-copy reveal">
+        <div class="eyebrow"><span class="dot"></span><span>02 / DESIGN PRINCIPLE</span></div>
+        <blockquote>预览不是附件，<br>是<em>主界面</em>。</blockquote>
+        <p>终端能快速移动，却看不到 Markdown 的真实排版、PDF 的页面、图片的构图。Zebrafish 把「看一眼」变成浏览动线的一部分，而不是另一个需要打开的应用。</p>
+      </div>
+      <div class="anchors reveal">
+        <div class="anchor"><span class="n">01</span><div><h4>看到终端看不到的内容</h4><p>Markdown 渲染、PDF 多页、图片缩放、代码高亮，压缩包也能逐层进入。</p></div></div>
+        <div class="anchor"><span class="n">02</span><div><h4>鼠标能走完，键盘能飞起来</h4><p>右键菜单、状态栏批量操作与动作面板覆盖常用操作；键位是加速器，不是门槛。</p></div></div>
+        <div class="anchor"><span class="n">03</span><div><h4>多选与 IO，一目了然</h4><p>Space 累加标记，批量按钮停在手边，任务队列显示进度、暂停与继续。</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="keys" id="keys">
+    <div class="wrap keys-in">
+      <div class="keys-copy reveal">
+        <div class="eyebrow"><span class="dot"></span><span>03 / KEYMAP</span></div>
+        <h2>一周之后，<br>手会先于大脑<br>找到文件。</h2>
+        <p>默认键位参考 Vim 与终端文件管理器的肌肉记忆，同时避开 macOS 的系统快捷键。按 <span class="accent-teal">,</span> 在 NORMAL 与 SEARCH 之间切换，右下角徽标会告诉你现在处于哪种模式。</p>
+        <div class="keys-note"><i></i><span>所有键位都可在 config.dsl 中重写</span></div>
+      </div>
+      <div class="key-grid reveal" aria-label="快捷键示例">
+        <div class="key-tile"><span class="kbd">j / k</span><small>上下移动焦点</small></div>
+        <div class="key-tile"><span class="kbd">h / l</span><small>返回 / 进入</small></div>
+        <div class="key-tile"><span class="kbd">Space</span><small>标记 / 取消</small></div>
+        <div class="key-tile"><span class="kbd">/</span><small>内联搜索</small></div>
+        <div class="key-tile"><span class="kbd">,</span><small>NORMAL / SEARCH</small></div>
+        <div class="key-tile"><span class="kbd">~</span><small>快捷键帮助</small></div>
+        <div class="key-tile"><span class="kbd">⌘ ⇧ P</span><small>打开动作面板</small></div>
+        <div class="key-tile"><span class="kbd">gg / gh</span><small>顶部 / 主目录</small></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="final" id="start">
+    <div class="wrap">
+      <div class="final-card reveal">
+        <div class="final-top">
+          <img src="assets/zebrafish-icon.png" alt="Zebrafish 图标">
+          <span>ZEBRAFISH · 0.4.0 DEVELOPMENT BUILD</span>
+        </div>
+        <h2>下一次找文件，<br>试试<em>不碰鼠标</em>。</h2>
+        <p>当前版本仍在快速迭代。三栏浏览、模式切换与键位节奏已经落地，接下来会把预览与批量任务打磨得更顺手。</p>
+        <div class="coming-soon"><i></i><b>敬请期待</b><span>macOS 开发版正在收尾</span></div>
+        <div class="final-note"><b>macOS 13+</b> · Apple Silicon · 3.4 MB · 文件不上传</div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-in">
+    <div class="footer-brand">
+      <img src="assets/zebrafish-icon.png" alt="">
+      <span>Zebrafish — 键盘流的 macOS 文件管理器</span>
+    </div>
+    <div class="footer-meta">
+      <span>© 2026 StanleyLog</span>
+      <a href="https://stanleylog.com" target="_blank" rel="noopener">stanleylog.com ↗</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var nav = document.getElementById('nav');
+  var onScroll = function () {
+    if (window.scrollY > 12) nav.classList.add('scrolled');
+    else nav.classList.remove('scrolled');
+  };
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  if (!('IntersectionObserver' in window)) return;
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('in');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+
+  document.querySelectorAll('.reveal').forEach(function (el) { io.observe(el); });
+})();
+</script>
+</body>
+</html>
