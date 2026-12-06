@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Zebrafish — 键盘流的 macOS 文件管理器</title>
-<meta name="description" content="Zebrafish 是一款为 Mac 打造的键盘优先文件管理器。三栏浏览、Vim 风格键位、即时预览与可视化批量任务，让文件管理回到肌肉记忆。">
+<meta name="description" content="Zebrafish 是一款为 Mac 打造的键盘优先文件管理器。三栏浏览、Vim 风格键位、即时预览、可视化批量任务与 ⌘D 命令块终端，让文件管理回到肌肉记忆。">
 <meta name="theme-color" content="#07111f">
 <script>document.documentElement.classList.add('js');</script>
 <style>
@@ -195,6 +195,23 @@ h1 em{
 .card.dark p{color:rgba(255,255,255,.56)}
 .span-7{grid-column:span 7}
 .span-5{grid-column:span 5}
+.span-12{grid-column:span 12}
+
+/* 05 / TERMINAL：终端面板卡片（造型取自 App 的块模型，不引用截图） */
+.term-card{display:grid;grid-template-columns:1fr 1.02fr;gap:34px;align-items:center;min-height:0}
+.term-mock{background:#08131f;border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:14px 16px;
+  font-family:var(--mono);font-size:10.5px;line-height:1.8;color:rgba(255,255,255,.62)}
+.term-blk{position:relative;padding-left:12px;margin-bottom:9px}
+.term-blk .bar{position:absolute;left:0;top:2px;bottom:1px;width:2px;border-radius:1px;background:rgba(52,199,89,.85)}
+.term-blk.err .bar{background:#e5484d}
+.term-cmd{color:#dbe9f8}
+.term-cmd b{color:#8de8dc;font-weight:600;margin-right:8px}
+.term-out{color:rgba(255,255,255,.46);white-space:pre}
+.term-out.err{color:#ff9b9b}
+.term-prompt{margin-top:13px;padding-left:12px;color:#8de8dc}
+.term-prompt .ps{margin:0 7px;color:rgba(255,255,255,.45)}
+.term-prompt .caret{display:inline-block;width:2px;height:12px;background:#dbe9f8;vertical-align:-2px;animation:caret 1.1s steps(1) infinite}
+@keyframes caret{0%,49%{opacity:1}50%,100%{opacity:0}}
 .accent-teal{color:var(--teal)}
 .accent-blue{color:var(--blue)}
 .accent-orange{color:var(--orange)}
@@ -339,6 +356,7 @@ blockquote em{font-style:normal;color:var(--blue)}
   .float-a{left:-12px;bottom:28px}
   .float-b{right:-8px;top:38px}
   .statement-in,.keys-in{gap:44px}
+  .term-card{grid-template-columns:1fr;gap:24px}
 }
 @media (max-width:900px){
   .wrap{width:min(var(--max),calc(100% - 36px))}
@@ -444,12 +462,12 @@ blockquote em{font-style:normal;color:var(--blue)}
       <div class="hero-copy reveal">
         <div class="eyebrow"><span class="dot"></span><span>KEYBOARD-FIRST FILE MANAGER</span></div>
         <h1>把文件管理，<br><em>交还给键盘。</em></h1>
-        <p class="hero-lede">Zebrafish 是一款为 Mac 打造的键盘优先文件管理器。三栏浏览、Vim 风格键位、即时预览与可视化批量任务，让 Finder 里来回点击的路径，压缩成几次按键。</p>
+        <p class="hero-lede">Zebrafish 是一款为 Mac 打造的键盘优先文件管理器。三栏浏览、Vim 风格键位、即时预览、可视化批量任务，还有一个 ⌘D 唤出的终端面板，让 Finder 里来回点击的路径，压缩成几次按键。</p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="#features"><span>浏览功能</span><span class="arrow">↓</span></a>
         </div>
         <div class="hero-meta">
-          <span>macOS 13+</span><i></i><span>Swift / AppKit</span><i></i><span>3.4 MB</span><i></i><span>Apple Silicon</span>
+          <span>macOS 13+</span><i></i><span>Swift / AppKit</span><i></i><span>3.8 MB</span><i></i><span>Apple Silicon</span>
         </div>
       </div>
 
@@ -457,17 +475,17 @@ blockquote em{font-style:normal;color:var(--blue)}
         <div class="window">
           <div class="window-bar">
             <div class="traffic"><i></i><i></i><i></i></div>
-            <div class="window-title">Zebrafish — README.md</div>
+            <div class="window-title">Zebrafish — lumen-cache / README.md</div>
             <div class="window-tools"><i></i><i></i><i></i></div>
           </div>
-          <img src="assets/zebrafish-app.png" alt="Zebrafish 三栏文件管理界面：父目录、文件列表与 Markdown 预览" loading="eager" decoding="async">
+          <img src="assets/zebrafish-app.png" alt="Zebrafish 三栏界面：父目录、文件列表与 Markdown 预览（演示数据）" loading="eager" decoding="async">
         </div>
         <div class="float float-a">
           <span class="mini-icon">j/k</span>
           <span><b>移动焦点</b><span>手不离键盘</span></span>
         </div>
         <div class="float float-b">
-          <span class="kbd">SPACE</span>
+          <span class="kbd">s</span>
           <span>标记 · 可累加</span>
         </div>
       </div>
@@ -480,12 +498,14 @@ blockquote em{font-style:normal;color:var(--blue)}
       <div class="strip-item"><b>VIM KEYS</b><i>·</i><span>j k h l · gg gh gd gt</span></div>
       <div class="strip-item"><b>PREVIEW</b><i>·</i><span>Markdown / PDF / Image / Code / Archive</span></div>
       <div class="strip-item"><b>KEYMAP DSL</b><i>·</i><span>一份配置 · 全部入口</span></div>
-      <div class="strip-item"><b>NATIVE</b><i>·</i><span>Swift + AppKit · 3.4 MB</span></div>
+      <div class="strip-item"><b>NATIVE</b><i>·</i><span>Swift + AppKit · 3.8 MB</span></div>
+      <div class="strip-item"><b>TERMINAL</b><i>·</i><span>⌘D 命令块 · cd 双向联动</span></div>
       <div class="strip-item"><b>TRI-PANE</b><i>·</i><span>父目录 / 当前目录 / 预览</span></div>
       <div class="strip-item"><b>VIM KEYS</b><i>·</i><span>j k h l · gg gh gd gt</span></div>
       <div class="strip-item"><b>PREVIEW</b><i>·</i><span>Markdown / PDF / Image / Code / Archive</span></div>
       <div class="strip-item"><b>KEYMAP DSL</b><i>·</i><span>一份配置 · 全部入口</span></div>
-      <div class="strip-item"><b>NATIVE</b><i>·</i><span>Swift + AppKit · 3.4 MB</span></div>
+      <div class="strip-item"><b>NATIVE</b><i>·</i><span>Swift + AppKit · 3.8 MB</span></div>
+      <div class="strip-item"><b>TERMINAL</b><i>·</i><span>⌘D 命令块 · cd 双向联动</span></div>
     </div>
   </div>
 
@@ -557,12 +577,27 @@ blockquote em{font-style:normal;color:var(--blue)}
           <span class="num">04 / KEYMAP DSL</span>
           <h3>把键盘，改成你的。</h3>
           <p>一份 <span class="accent-teal">keymap</span> 配置，同时驱动键盘分发、菜单快捷键、状态栏键帽、帮助文本与动作面板。改一处，整台机器跟着变。</p>
-          <code class="code-mini"><span class="c">// ~/.config/zebrafish/config.dsl</span><br><span class="k">keymap</span> {<br>&nbsp;&nbsp;<span class="p">moveDown</span> <span class="s">"j"</span><br>&nbsp;&nbsp;<span class="p">moveUp</span> <span class="s">"k"</span><br>&nbsp;&nbsp;<span class="p">goInto</span> <span class="s">"l"</span><br>&nbsp;&nbsp;<span class="p">select</span> <span class="s">"Space"</span><br>&nbsp;&nbsp;<span class="p">quickMode</span> <span class="s">","</span><br>}</code>
+          <code class="code-mini"><span class="c">// ~/.config/zebrafish/config.dsl</span><br><span class="k">keymap</span> {<br>&nbsp;&nbsp;<span class="p">moveDown</span> <span class="s">"j"</span><br>&nbsp;&nbsp;<span class="p">moveUp</span> <span class="s">"k"</span><br>&nbsp;&nbsp;<span class="p">goInto</span> <span class="s">"l"</span><br>&nbsp;&nbsp;<span class="p">select</span> <span class="s">"s"</span><br>&nbsp;&nbsp;<span class="p">quickMode</span> <span class="s">","</span><br>}</code>
+        </article>
+
+        <article class="card dark span-12 reveal term-card">
+          <div class="term-copy">
+            <span class="num">05 / TERMINAL</span>
+            <h3>要 shell 时，<br>它就在手边。</h3>
+            <p>⌘D 在通知栏上方展开终端，收起时不占一行高度。命令与输出成块，块首竖条标出退出码；⌥↑⌥↓ 在块间跳，悬停可复制整块或折叠成一行。在终端里 cd，左侧三栏跟着一起走。</p>
+          </div>
+          <div class="term-mock" aria-hidden="true">
+            <div class="term-blk"><i class="bar"></i><div class="term-cmd"><b>~/Projects/lumen-cache</b>ls Sources</div><div class="term-out">CacheStore.swift
+Indexer.swift</div></div>
+            <div class="term-blk"><i class="bar"></i><div class="term-cmd"><b>~/Projects/lumen-cache</b>wc -l README.md</div><div class="term-out">17 README.md</div></div>
+            <div class="term-blk err"><i class="bar"></i><div class="term-cmd"><b>~/Projects/lumen-cache</b>cd Notes-old</div><div class="term-out err">cd: no such file or directory · exit 1</div></div>
+            <div class="term-prompt">~/Projects/lumen-cache<span class="ps">❯</span><i class="caret"></i></div>
+          </div>
         </article>
       </div>
 
       <div class="metrics reveal">
-        <div class="metric"><strong>3.4<small>MB</small></strong><span>原生应用体积</span></div>
+        <div class="metric"><strong>3.8<small>MB</small></strong><span>原生应用体积</span></div>
         <div class="metric"><strong>100<small>%</small></strong><span>文件留在本机</span></div>
         <div class="metric"><strong>13<small>+</small></strong><span>macOS 最低版本</span></div>
         <div class="metric"><strong>0</strong><span>Electron / WebView</span></div>
@@ -579,8 +614,8 @@ blockquote em{font-style:normal;color:var(--blue)}
       </div>
       <div class="anchors reveal">
         <div class="anchor"><span class="n">01</span><div><h4>看到终端看不到的内容</h4><p>Markdown 渲染、PDF 多页、图片缩放、代码高亮，压缩包也能逐层进入。</p></div></div>
-        <div class="anchor"><span class="n">02</span><div><h4>鼠标能走完，键盘能飞起来</h4><p>右键菜单、状态栏批量操作与动作面板覆盖常用操作；键位是加速器，不是门槛。</p></div></div>
-        <div class="anchor"><span class="n">03</span><div><h4>多选与 IO，一目了然</h4><p>Space 累加标记，批量按钮停在手边，任务队列显示进度、暂停与继续。</p></div></div>
+        <div class="anchor"><span class="n">02</span><div><h4>鼠标能走完，键盘能飞起来</h4><p>右键菜单、预览栏底部的批量卡与动作面板覆盖常用操作；键位是加速器，不是门槛。</p></div></div>
+        <div class="anchor"><span class="n">03</span><div><h4>多选与 IO，一目了然</h4><p>s 累加标记，批量卡停在预览栏底部，任务队列显示进度、暂停与继续。</p></div></div>
       </div>
     </div>
   </section>
@@ -590,16 +625,20 @@ blockquote em{font-style:normal;color:var(--blue)}
       <div class="keys-copy reveal">
         <div class="eyebrow"><span class="dot"></span><span>03 / KEYMAP</span></div>
         <h2>一周之后，<br>手会先于大脑<br>找到文件。</h2>
-        <p>默认键位参考 Vim 与终端文件管理器的肌肉记忆，同时避开 macOS 的系统快捷键。按 <span class="accent-teal">,</span> 在 NORMAL 与 SEARCH 之间切换，右下角徽标会告诉你现在处于哪种模式。</p>
+        <p>默认键位参考 Vim 与终端文件管理器的肌肉记忆，同时避开 macOS 的系统快捷键。按 <span class="accent-teal">,</span> 在 NORMAL 与 SEARCH 之间切换，右下角徽标会告诉你现在处于哪种模式；<span class="accent-teal">⌘D</span> 随时收放终端。</p>
         <div class="keys-note"><i></i><span>所有键位都可在 config.dsl 中重写</span></div>
       </div>
       <div class="key-grid reveal" aria-label="快捷键示例">
         <div class="key-tile"><span class="kbd">j / k</span><small>上下移动焦点</small></div>
         <div class="key-tile"><span class="kbd">h / l</span><small>返回 / 进入</small></div>
-        <div class="key-tile"><span class="kbd">Space</span><small>标记 / 取消</small></div>
+        <div class="key-tile"><span class="kbd">s</span><small>标记 / 取消</small></div>
+        <div class="key-tile"><span class="kbd">Space</span><small>查找（同 /）</small></div>
+        <div class="key-tile"><span class="kbd">⌘ D</span><small>终端面板</small></div>
         <div class="key-tile"><span class="kbd">/</span><small>内联搜索</small></div>
         <div class="key-tile"><span class="kbd">,</span><small>NORMAL / SEARCH</small></div>
         <div class="key-tile"><span class="kbd">~</span><small>快捷键帮助</small></div>
+        <div class="key-tile"><span class="kbd">y / x</span><small>复制 / 剪切</small></div>
+        <div class="key-tile"><span class="kbd">p</span><small>粘贴到当前目录</small></div>
         <div class="key-tile"><span class="kbd">⌘ ⇧ P</span><small>打开动作面板</small></div>
         <div class="key-tile"><span class="kbd">gg / gh</span><small>顶部 / 主目录</small></div>
       </div>
@@ -614,9 +653,9 @@ blockquote em{font-style:normal;color:var(--blue)}
           <span>ZEBRAFISH · 0.4.0 DEVELOPMENT BUILD</span>
         </div>
         <h2>下一次找文件，<br>试试<em>不碰鼠标</em>。</h2>
-        <p>当前版本仍在快速迭代。三栏浏览、模式切换与键位节奏已经落地，接下来会把预览与批量任务打磨得更顺手。</p>
+        <p>当前版本仍在快速迭代。三栏浏览、模式切换、键位节奏与终端面板已经落地，接下来会把预览与批量任务打磨得更顺手。</p>
         <div class="coming-soon"><i></i><b>敬请期待</b><span>macOS 开发版正在收尾</span></div>
-        <div class="final-note"><b>macOS 13+</b> · Apple Silicon · 3.4 MB · 文件不上传</div>
+        <div class="final-note"><b>macOS 13+</b> · Apple Silicon · 3.8 MB · 文件不上传</div>
       </div>
     </div>
   </section>
