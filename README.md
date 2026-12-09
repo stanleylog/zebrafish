@@ -72,46 +72,6 @@ Zebrafish 不联网、不上传文件，也不包含统计或广告 SDK。文件
 **配置改坏了怎么恢复？**
 删除 `~/.config/zebrafish/config.dsl`，下次启动会回到默认键位与配色；收藏夹和页签在 `state.json`，不会被一起清掉。
 
-## 这个仓库是什么
-
-这是 Zebrafish 的**产品主页仓库**，对应 <https://github.com/stanleylog/zebrafish>：
-
-| 路径 | 内容 |
-| --- | --- |
-| `index.html` | 产品主页，单文件 HTML / CSS / JS |
-| `assets/` | 产品截图与图标 |
-| `README.md` | 你正在读的用户说明 |
-| `CNAME` | GitHub Pages 自定义域名 `zebrafish.stanleylog.com` |
-| `.nojekyll` | 跳过 Jekyll，直接发布静态文件 |
-
-macOS 应用源码在独立的开发仓库，不在本仓库内。
-
-## 本地预览
-
-仓库根目录就是站点根目录，无需构建：
-
-```bash
-python3 -m http.server 8000
-```
-
-打开 <http://localhost:8000>。
-
-## 反馈
-
-- 产品与页面问题：[GitHub Issues](https://github.com/stanleylog/zebrafish/issues)
-- 其他联系：[stanleylog.com](https://stanleylog.com)
-
-## 维护者：发布
-
-本目录与公开仓库 `stanleylog/zebrafish` 的 `main` 分支一一对应。在开发仓库根目录执行：
-
-```bash
-bash scripts/publish-site.sh          # 预演，只显示差异
-bash scripts/publish-site.sh --push   # 提交并推送
-```
-
-脚本会克隆公开仓库、用 `site/` 覆盖站点文件，并在确认没有应用源码混入后推送。`CNAME` 指向 `zebrafish.stanleylog.com`，GitHub Pages 会自动发布，无需额外构建。
-
 ---
 
 © 2026 StanleyLog
