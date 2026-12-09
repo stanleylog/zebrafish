@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zebrafish 快速上手 · 5 分钟把鼠标放下</title>
+<meta name="description" content="一门边按边学的 Zebrafish 入门课：六关，每关都要你真的按键才过得去。学完你会知道为什么有人用键盘管理文件。">
+<meta name="theme-color" content="#07111f">
+<link rel="canonical" href="https://zebrafish.stanleylog.com/learn/">
+<link rel="icon" href="../assets/zebrafish-icon.png">
+<style>
+  :root{
+    --night:#07111f; --night2:#0a1829; --night3:#10263d;
+    --paper:#f3f5f8; --paper2:#e9edf2; --white:#fff;
+    --ink:#0d1726; --muted:#5c6a7c; --faint:#8e9aaa; --line:#dfe4ea;
+    --teal:#23cdb7; --mint:#8de8dc; --blue:#2f6fe4; --orange:#f5a524; --red:#e5484d;
+    --mono:"SF Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Hiragino Sans GB","Helvetica Neue",sans-serif;
+    --r:18px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  }
+  a{color:inherit;text-decoration:none}
+  img{display:block;max-width:100%}
+  ::selection{background:var(--teal);color:#04131a}
+  .wrap{width:min(1080px,calc(100% - 40px));margin:0 auto}
+  .mono{font-family:var(--mono)}
+
+  /* ---------- nav ---------- */
+  .nav{
+    position:sticky;top:0;z-index:60;background:rgba(7,17,31,.82);
+    border-bottom:1px solid rgba(255,255,255,.08);
+    -webkit-backdrop-filter:blur(20px) saturate(150%);backdrop-filter:blur(20px) saturate(150%);
+  }
+  .nav-in{height:58px;display:flex;align-items:center;justify-content:space-between;gap:18px;color:#fff}
+  .nav-back{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:rgba(255,255,255,.62)}
+  .nav-back:hover{color:#fff}
+  .nav-back b{font-family:var(--mono);font-size:13px;color:var(--mint)}
+  .nav-title{font-size:12.5px;color:rgba(255,255,255,.5);display:flex;align-items:center;gap:9px}
+  .nav-title i{display:block;width:5px;height:5px;border-radius:50%;background:var(--teal)}
+  .nav-progress{display:flex;align-items:center;gap:10px}
+  .nav-progress em{font:600 11px/1 var(--mono);letter-spacing:.08em;color:var(--mint);font-style:normal}
+  .bar{width:104px;height:4px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden}
+  .bar span{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--teal),var(--mint));transition:width .5s cubic-bezier(.2,.7,.2,1)}
+
+  /* ---------- hero ---------- */
+  .hero{
+    position:relative;overflow:hidden;color:#fff;padding:78px 0 74px;
+    background:
+      radial-gradient(820px 480px at 82% 12%,rgba(24,197,176,.14),transparent 64%),
+      radial-gradient(680px 420px at 6% 92%,rgba(47,111,228,.2),transparent 66%),
+      linear-gradient(180deg,#07111f 0%,#091625 64%,#081422 100%);
+  }
+  .hero:before{
+    content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+    background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+    background-size:54px 54px;
+    -webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,.85),transparent 92%);
+    mask-image:linear-gradient(to bottom,rgba(0,0,0,.85),transparent 92%);
+  }
+  .hero-in{position:relative;z-index:1}
+  .eyebrow{display:inline-flex;align-items:center;gap:9px;font:600 10.5px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--mint)}
+  .eyebrow i{display:block;width:6px;height:6px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 4px rgba(24,197,176,.13)}
+  .hero h1{margin:22px 0 0;font-size:clamp(32px,5.6vw,62px);line-height:1.1;letter-spacing:-.05em;font-weight:700;max-width:760px}
+  .hero h1 em{font-style:normal;background:linear-gradient(100deg,#9af4e7,#5ec9ff 58%,#86a0ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p{margin:20px 0 0;max-width:560px;color:rgba(255,255,255,.62);font-size:15px;line-height:1.85}
+  .hero p strong{color:rgba(255,255,255,.9);font-weight:550}
+  .rules{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:34px;max-width:720px}
+  .rule{border:1px solid rgba(255,255,255,.12);border-radius:12px;background:rgba(255,255,255,.035);padding:14px 15px}
+  .rule b{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--mint)}
+  .rule span{display:block;margin-top:7px;font-size:12.5px;line-height:1.6;color:rgba(255,255,255,.62)}
+
+  /* ---------- course ---------- */
+  .course{padding:64px 0 20px}
+  .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:26px}
+  .sec-head h2{margin:0;font-size:20px;letter-spacing:-.03em;font-weight:650}
+  .sec-head span{font:500 11px/1 var(--mono);letter-spacing:.1em;color:var(--faint)}
+
+  .lesson{
+    position:relative;background:var(--white);border:1px solid var(--line);border-radius:var(--r);
+    padding:26px;margin-bottom:18px;transition:border-color .3s ease,box-shadow .3s ease;
+  }
+  .lesson.active{border-color:rgba(35,205,183,.55);box-shadow:0 18px 44px rgba(15,40,60,.1),0 0 0 3px rgba(35,205,183,.09)}
+  .lesson.done .lesson-no{background:var(--teal);color:#04211d;border-color:var(--teal)}
+  .lesson-top{display:flex;align-items:flex-start;gap:16px}
+  .lesson-no{
+    flex:none;width:34px;height:34px;border-radius:10px;border:1px solid var(--line);
+    display:grid;place-items:center;font:600 12px/1 var(--mono);color:var(--muted);background:var(--paper);
+    transition:background .3s ease,color .3s ease,border-color .3s ease;
+  }
+  .lesson-t{min-width:0}
+  .lesson-t h3{margin:2px 0 0;font-size:19px;letter-spacing:-.03em;font-weight:640}
+  .lesson-t p{margin:8px 0 0;font-size:13.5px;line-height:1.8;color:var(--muted);max-width:640px}
+  .lesson-t p code{font-family:var(--mono);font-size:12.5px;background:var(--paper2);border-radius:5px;padding:1px 5px;color:var(--ink)}
+  .lesson-state{margin-left:auto;flex:none;font:600 9.5px/1 var(--mono);letter-spacing:.1em;color:var(--faint);border:1px solid var(--line);border-radius:99px;padding:7px 11px;white-space:nowrap}
+  .lesson.done .lesson-state{color:#0b7a6b;border-color:rgba(35,205,183,.5);background:rgba(35,205,183,.09)}
+
+  .sandbox{
+    margin-top:20px;border-radius:14px;overflow:hidden;border:1px solid #14243a;
+    background:linear-gradient(180deg,#0b1929,#0a1523);color:#dce8f5;
+    display:grid;grid-template-columns:200px 1fr 250px;min-height:212px;
+    font-family:var(--mono);font-size:12px;
+  }
+  .pane{min-width:0;padding:11px 0;border-right:1px solid rgba(255,255,255,.07)}
+  .pane:last-child{border-right:0}
+  .pane-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 13px 9px;font:600 8.5px/1 var(--mono);letter-spacing:.14em;color:rgba(255,255,255,.32)}
+  .pane ul{list-style:none;margin:0;padding:0}
+  .pane li{display:flex;align-items:center;gap:8px;padding:6px 13px;font-size:11.5px;color:rgba(255,255,255,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:default}
+  .pane li .ico{width:9px;height:9px;border-radius:2px;flex:none;background:rgba(255,255,255,.24)}
+  .pane li.dir .ico{background:rgba(98,169,255,.8);border-radius:2px}
+  .pane li .sz{margin-left:auto;font-size:9.5px;color:rgba(255,255,255,.26)}
+  .pane li.cur{background:rgba(47,111,228,.34);color:#eaf3ff;box-shadow:inset 2px 0 0 #5ec9ff}
+  .pane li.marked{color:#ffd48a}
+  .pane li.marked .ico{background:var(--orange)}
+  .pane-hint{padding:9px 13px 0;font-size:9.5px;line-height:1.6;color:rgba(255,255,255,.3);letter-spacing:.02em}
+  .preview{padding:0 13px;font-size:11px;line-height:1.7;color:rgba(255,255,255,.5)}
+  .preview b{display:block;margin-bottom:8px;font:600 11.5px/1.4 var(--mono);color:#dfeaf6}
+  .preview .ln{height:5px;border-radius:2px;background:rgba(255,255,255,.11);margin-bottom:6px}
+  .preview .ln.a{width:88%;background:rgba(35,205,183,.42)}
+  .preview .ln.b{width:62%}
+  .preview .ln.c{width:74%}
+
+  .statusbar{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 13px;height:30px;border-top:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);font:500 9.5px/1 var(--mono);letter-spacing:.06em;color:rgba(255,255,255,.4)}
+  .chip{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border-radius:5px;font-weight:600;letter-spacing:.1em;background:rgba(255,255,255,.1);color:#cfe2f5}
+  .chip.search{background:rgba(245,165,36,.22);color:#ffcf7a}
+  .chip.ok{background:rgba(35,205,183,.2);color:var(--mint)}
+
+  .kbd{
+    display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:28px;padding:0 8px;
+    border-radius:7px;border:1px solid #c7d2dd;background:linear-gradient(180deg,#fff,#edf1f6);
+    box-shadow:0 2px 0 #b3c0cd;color:#16253a;font:600 11.5px/1 var(--mono);
+  }
+  .kbd.hit{background:linear-gradient(180deg,#d6fbf3,#a8f0e2);border-color:#59d3bd;box-shadow:0 2px 0 #37a996;transform:translateY(1px)}
+  .keys{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px}
+  .keys .sep{width:1px;height:18px;background:var(--line);margin:0 4px}
+  .keys .cap{font-size:11.5px;color:var(--faint)}
+
+  .toast{
+    margin-top:14px;display:none;align-items:center;gap:8px;
+    border:1px solid rgba(35,205,183,.42);background:rgba(35,205,183,.07);border-radius:10px;
+    padding:10px 13px;font-size:12.5px;color:#0b6f62;
+  }
+  .toast.on{display:flex}
+  .toast b{font-family:var(--mono);font-size:11px;letter-spacing:.06em}
+
+  .term{margin-top:0;height:0;overflow:hidden;transition:height .35s cubic-bezier(.2,.7,.2,1);background:#061220;border-top:1px solid rgba(255,255,255,.07)}
+  .term.open{height:104px}
+  .term-in{padding:11px 14px;font:500 11.5px/1.75 var(--mono);color:#cfe2f5}
+  .term-in .pr{color:var(--mint)}
+  .term-in .out{color:rgba(255,255,255,.48)}
+  .cursor{display:inline-block;width:6px;height:12px;background:#cfe2f5;vertical-align:-2px;animation:blink 1.1s steps(1) infinite}
+  @keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+
+  .skip{margin-top:14px;display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--faint);border-bottom:1px dashed var(--line);padding-bottom:1px}
+  .skip:hover{color:var(--muted)}
+
+  /* ---------- finish ---------- */
+  .finish{padding:56px 0 72px}
+  .finish-card{
+    position:relative;overflow:hidden;border-radius:24px;padding:44px 44px 38px;color:#fff;
+    background:radial-gradient(600px 320px at 88% 6%,rgba(24,197,176,.2),transparent 70%),
+               radial-gradient(520px 300px at 2% 100%,rgba(47,111,228,.24),transparent 72%),
+               linear-gradient(140deg,#0a1626,#0b2031 66%,#0a2a31);
+    border:1px solid rgba(255,255,255,.1);
+  }
+  .finish-card h2{position:relative;z-index:2;margin:0;font-size:clamp(26px,3.6vw,36px);line-height:1.2;letter-spacing:-.045em;font-weight:650}
+  .finish-card h2 em{font-style:normal;color:var(--mint)}
+  .finish-grid{position:relative;z-index:2;display:grid;grid-template-columns:1fr 180px;gap:34px;align-items:start;margin-top:22px}
+  .recap{display:grid;grid-template-columns:1fr 1fr;gap:9px 20px;margin:0;padding:0;list-style:none}
+  .recap li{display:flex;align-items:center;gap:9px;font-size:12.5px;color:rgba(255,255,255,.6)}
+  .recap li .kbd{height:24px;min-width:26px;font-size:10.5px;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14);box-shadow:none;color:#dbeaf8}
+  .dl{margin-top:26px;display:flex;flex-wrap:wrap;align-items:center;gap:11px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:0 17px;border-radius:10px;font-size:13px;font-weight:600;transition:transform .2s ease,box-shadow .2s ease,background .2s ease}
+  .btn:hover{transform:translateY(-1px)}
+  .btn-primary{background:var(--teal);color:#041519;box-shadow:0 12px 28px rgba(24,197,176,.22)}
+  .btn-ghost{border:1px solid rgba(255,255,255,.16);color:rgba(255,255,255,.82);background:rgba(255,255,255,.03)}
+  .btn-ghost:hover{background:rgba(255,255,255,.09)}
+  .qr{position:relative;z-index:2;background:#fff;border-radius:14px;padding:12px;text-align:center;box-shadow:0 20px 44px rgba(0,0,0,.34)}
+  .qr img{width:100%;height:auto;border-radius:6px}
+  .qr span{display:block;margin-top:9px;font:500 9px/1.4 var(--mono);letter-spacing:.08em;color:#7b8798}
+  .finish-note{position:relative;z-index:2;margin-top:22px;font:500 9.5px/1.7 var(--mono);letter-spacing:.05em;color:rgba(255,255,255,.32)}
+
+  .badge{
+    position:relative;z-index:2;display:inline-flex;align-items:center;gap:9px;margin-top:20px;padding:9px 15px;
+    border-radius:99px;border:1px solid rgba(141,232,220,.26);background:rgba(24,197,176,.09);
+    font:600 10.5px/1 var(--mono);letter-spacing:.12em;color:var(--mint);opacity:.45;transition:opacity .5s ease,transform .5s ease;
+  }
+  .badge.on{opacity:1;transform:scale(1.02)}
+  .badge i{display:block;width:6px;height:6px;border-radius:50%;background:var(--mint)}
+
+  .fish-run{position:absolute;left:-140px;top:34px;width:110px;opacity:0;z-index:1}
+  .fish-run.go{animation:swim 3.4s cubic-bezier(.3,.6,.4,1) forwards}
+  @keyframes swim{
+    0%{left:-140px;opacity:0;transform:translateY(0) scale(.9)}
+    12%{opacity:.9}
+    50%{transform:translateY(-14px) scale(1)}
+    88%{opacity:.9}
+    100%{left:calc(100% + 40px);opacity:0;transform:translateY(6px) scale(.95)}
+  }
+
+  /* ---------- touchpad ---------- */
+  .pad{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:70;display:none;align-items:center;gap:7px;padding:9px 11px;border-radius:14px;background:rgba(9,22,37,.94);border:1px solid rgba(255,255,255,.14);box-shadow:0 16px 40px rgba(0,0,0,.4);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+  .pad b{font:600 9px/1 var(--mono);letter-spacing:.12em;color:rgba(255,255,255,.4);margin-right:2px}
+  .pad button{min-width:38px;height:34px;padding:0 9px;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:#e6f2ff;font:600 12px/1 var(--mono);cursor:pointer}
+  .pad button:active{background:var(--teal);color:#04211d}
+  @media (hover:none){
+    .pad{display:flex}
+    body{padding-bottom:84px}
+  }
+  @media (max-width:620px){
+    .nav-in{height:52px;gap:10px}
+    .nav-title{display:none}
+    .nav-progress em{white-space:nowrap}
+    .bar{width:64px}
+    .nav-back span{font-size:11.5px}
+    .lesson{padding:20px 18px;border-radius:15px}
+    .sandbox{border-radius:12px}
+    .finish-card{padding:30px 22px 26px;border-radius:20px}
+    .hero{padding:52px 0 48px}
+  }
+
+  @media (max-width:900px){
+    .sandbox{grid-template-columns:1fr;min-height:0}
+    .pane{border-right:0;border-bottom:1px solid rgba(255,255,255,.07)}
+    .pane:last-child{border-bottom:0}
+    .statusbar{grid-column:auto}
+    .rules{grid-template-columns:1fr}
+    .finish-grid{grid-template-columns:1fr}
+    .qr{max-width:190px}
+    .recap{grid-template-columns:1fr}
+    .lesson-state{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .term{transition:none}
+    .fish-run.go{animation:none;opacity:0}
+    .bar span{transition:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="nav-back" href="../index.html"><b>←</b><span>Zebrafish</span></a>
+    <div class="nav-title"><i></i><span>快速上手 · 六关</span></div>
+    <div class="nav-progress">
+      <em id="pcount">0 / 6</em>
+      <div class="bar"><span id="pbar"></span></div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<section class="hero">
+  <div class="wrap hero-in">
+    <div class="eyebrow"><i></i><span>BEGINNER COURSE · 5 MIN</span></div>
+    <h1>把鼠标放下，<br><em>五分钟后你会不想拿回来。</em></h1>
+    <p>这门课只有六关。每关给你一个小窗口，<strong>真的按键才算过</strong>——不是看视频，也不是点点点。</p>
+    <div class="rules">
+      <div class="rule"><b>01 / 滚动到哪里</b><span>键盘就接管那一关，边框亮起来就是它。不用点输入框。</span></div>
+      <div class="rule"><b>02 / 按错也没关系</b><span>没有计分，没有倒计时。卡住了就点右下角的「跳过」。</span></div>
+      <div class="rule"><b>03 / 手机上也能玩</b><span>底部会出现一排虚拟键帽，点一样算数。</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="course">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>六关，从「看得见」到「不用看」</h2>
+      <span>SCROLL &amp; PRESS</span>
+    </div>
+
+    <!-- ============ 第 1 关 ============ -->
+    <article class="lesson" id="l1" data-key="l1">
+      <div class="lesson-top">
+        <span class="lesson-no">01</span>
+        <div class="lesson-t">
+          <h3>先看一眼：三块玻璃</h3>
+          <p>左边是父目录，中间是当前目录，右边是预览。<span style="color:var(--ink)">光标走到哪，预览就在哪展开</span>——它不是在旁边等你双击的附件。</p>
+        </div>
+        <span class="lesson-state" data-state>未完成</span>
+      </div>
+
+      <div class="sandbox" id="l1box">
+        <div class="pane">
+          <div class="pane-head"><span>父目录</span><span>3</span></div>
+          <ul>
+            <li><i class="ico"></i><span>Home</span></li>
+            <li class="cur"><i class="ico"></i><span>项目</span></li>
+            <li><i class="ico"></i><span>归档</span></li>
+          </ul>
+        </div>
+        <div class="pane">
+          <div class="pane-head"><span>当前 · 项目</span><span>4 项</span></div>
+          <ul id="l1list">
+            <li data-file="readme" class="cur"><i class="ico"></i><span>README.md</span><span class="sz">1.2K</span></li>
+            <li data-file="design"><i class="ico"></i><span>设计稿.sketch</span><span class="sz">8.4M</span></li>
+            <li data-file="keymap"><i class="ico"></i><span>keymap.dsl</span><span class="sz">158B</span></li>
+            <li data-file="shot"><i class="ico"></i><span>截图.png</span><span class="sz">2.1M</span></li>
+          </ul>
+          <div class="pane-hint"><span>点一下任意一行，右边立刻变</span></div>
+        </div>
+        <div class="pane">
+          <div class="pane-head"><span>预览</span><span id="l1type">MD</span></div>
+          <div class="preview" id="l1preview">
+            <b>README.md</b>
+            <div class="ln a"></div><div class="ln b"></div><div class="ln c"></div>
+            <div class="ln b"></div>
+          </div>
+        </div>
+        <div class="statusbar"><span>点两个不同的文件就算看懂</span><span class="chip" id="l1chip">0 / 2</span></div>
+      </div>
+
+      <a class="skip" href="#" data-skip="l1"><span>跳过这关</span></a>
+    </article>
+
+    <!-- ============ 第 2 关 ============ -->
+    <article class="lesson" id="l2" data-key="l2">
+      <div class="lesson-top">
+        <span class="lesson-no">02</span>
+        <div class="lesson-t">
+          <h3>j / k：手不离主键区</h3>
+          <p>焦点在列表上，<code>j</code> 往下、<code>k</code> 往上。没有滚轮，没有方向键——右手不用离开主键区。</p>
+        </div>
+        <span class="lesson-state" data-state>未完成</span>
+      </div>
+
+      <div class="sandbox" id="l2box">
+        <div class="pane" style="opacity:.5">
+          <div class="pane-head"><span>父目录</span><span>2</span></div>
+          <ul><li><i class="ico"></i><span>Home</span></li><li class="cur"><i class="ico"></i><span>项目</span></li></ul>
+        </div>
+        <div class="pane">
+          <div class="pane-head"><span>当前 · 项目</span><span id="l2pos">1 / 6</span></div>
+          <ul id="l2list"></ul>
+          <div class="pane-hint"><span>把光标停在 README.md 上</span></div>
+        </div>
+        <div class="pane">
+          <div class="pane-head"><span>预览</span><span>MD</span></div>
+          <div class="preview">
+            <b id="l2pv">README.md</b>
+            <div class="ln a"></div><div class="ln b"></div><div class="ln c"></div>
+          </div>
+        </div>
+        <div class="statusbar"><span id="l2hint">按 j 或 k</span><span class="chip" id="l2chip">NORMAL</span></div>
+      </div>
+
+      <div class="keys">
+        <span class="kbd" data-k="j">j</span><span class="cap"><span>下移</span></span>
+        <span class="sep"></span>
+        <span class="kbd" data-k="k">k</span><span class="cap"><span>上移</span></span>
+      </div>
+      <a class="skip" href="#" data-skip="l2"><span>跳过这关</span></a>
+    </article>
+
+    <!-- ============ 第 3 关 ============ -->
+    <article class="lesson" id="l3" data-key="l3">
+      <div class="lesson-top">
+        <span class="lesson-no">03</span>
+        <div class="lesson-t">
+          <h3>h / l：进出目录，来去都有方向</h3>
+          <p><code>l</code> 进入文件夹，左栏自动变成它的父目录；<code>h</code> 退回上一层。所以你永远不会“走丢”——你只是往里走了一层。</p>
+        </div>
+        <span class="lesson-state" data-state>未完成</span>
+      </div>
+
+      <div class="sandbox" id="l3box">
+        <div class="pane">
+          <div class="pane-head"><span>父目录</span><span>—</span></div>
+          <ul id="l3left"><li><i class="ico"></i><span>Home</span></li></ul>
+        </div>
+        <div class="pane">
+          <div class="pane-head"><span id="l3path">当前 · 项目</span><span id="l3count">3 项</span></div>
+          <ul id="l3list"></ul>
+          <div class="pane-hint"><span id="l3hint">按 l 进入 design</span></div>
+        </div>
+        <div class="pane">
+          <div class="pane-head"><span>预览</span><span id="l3type">MD</span></div>
+          <div class="preview" id="l3pv">
+            <b>README.md</b>
+            <div class="ln a"></div><div class="ln b"></div><div class="ln c"></div>
+          </div>
+        </div>
+        <div class="statusbar"><span id="l3hint2">进去一次、再退回来</span><span class="chip" id="l3chip">NORMAL</span></div>
+      </div>
+
+      <div class="keys">
+        <span class="kbd" data-k="h">h</span><span class="cap"><span>返回上一层</span></span>
+        <span class="sep"></span>
+        <span class="kbd" data-k="l">l</span><span class="cap"><span>进入文件夹</span></span>
+      </div>
+      <a class="skip" href="#" data-skip="l3"><span>跳过这关</span></a>
+    </article>
+
+    <!-- ============ 第 4 关 ============ -->
+    <article class="lesson" id="l4" data-key="l4">
+      <div class="lesson-top">
+        <span class="lesson-no">04</span>
+        <div class="lesson-t">
+          <h3>Space：搜索是一个模式，不是一个弹窗</h3>
+          <p>按 <code>Space</code>，状态栏从 NORMAL 变成 SEARCH，光标直接就地过滤列表；<code>Esc</code> 退出，<code>n</code> / <code>N</code> 在结果之间跳。</p>
+        </div>
+        <span class="lesson-state" data-state>未完成</span>
+      </div>
+
+      <div class="sandbox" id="l4box">
+        <div class="pane" style="opacity:.5">
+          <div class="pane-head"><span>父目录</span><span>2</span></div>
+          <ul><li><i class="ico"></i><span>Home</span></li><li class="cur"><i class="ico"></i><span>项目</span></li></ul>
+        </div>
+        <div class="pane">
+          <div class="pane-head"><span>当前 · 项目</span><span id="l4count">4 项</span></div>
+          <ul id="l4list"></ul>
+          <div class="pane-hint"><span id="l4hint">按 Space 开始搜索，输入 md</span></div>
+        </div>
+        <div class="pane">
+          <div class="pane-head"><span>预览</span><span>—</span></div>
+          <div class="preview" id="l4pv">
+            <b id="l4pvt">—</b>
+            <div class="ln b"></div><div class="ln c"></div>
+          </div>
+        </div>
+        <div class="statusbar"><span id="l4echo">NORMAL · 等待 Space</span><span class="chip" id="l4chip">NORMAL</span></div>
+      </div>
+
+      <div class="keys">
+        <span class="kbd" data-k=" ">Space</span><span class="cap"><span>进入搜索</span></span>
+        <span class="sep"></span>
+        <span class="kbd" data-k="Escape">Esc</span><span class="cap"><span>回到 NORMAL</span></span>
+      </div>
+      <a class="skip" href="#" data-skip="l4"><span>跳过这关</span></a>
+    </article>
+
+    <!-- ============ 第 5 关 ============ -->
+    <article class="lesson" id="l5" data-key="l5">
+      <div class="lesson-top">
+        <span class="lesson-no">05</span>
+        <div class="lesson-t">
+          <h3>s / y / p：批量搬运只要三下</h3>
+          <p><code>s</code> 标记（可累加），<code>y</code> 复制、<code>x</code> 剪切，走到目标目录按 <code>p</code> 贴进去。预览栏底部会停着一张批量卡，告诉你现在手里有几个。</p>
+        </div>
+        <span class="lesson-state" data-state>未完成</span>
+      </div>
+
+      <div class="sandbox" id="l5box">
+        <div class="pane">
+          <div class="pane-head"><span>剪贴板</span><span id="l5clipn">空</span></div>
+          <ul id="l5clip"><li style="opacity:.45"><i class="ico"></i><span>—</span></li></ul>
+          <div class="pane-hint"><span>y 复制 · x 剪切 · Y/X 清空</span></div>
+        </div>
+        <div class="pane">
+          <div class="pane-head"><span id="l5path">当前 · 项目</span><span id="l5count">4 项</span></div>
+          <ul id="l5list"></ul>
+          <div class="pane-hint"><span id="l5hint">按 s 标记两个文件</span></div>
+        </div>
+        <div class="pane">
+          <div class="pane-head"><span>预览</span><span>—</span></div>
+          <div class="preview">
+            <b id="l5pvt">—</b>
+            <div class="ln a"></div><div class="ln b"></div>
+          </div>
+        </div>
+        <div class="statusbar"><span id="l5echo">按 s 标记文件</span><span class="chip" id="l5chip">0 已标记</span></div>
+      </div>
+
+      <div class="toast" id="l5toast"><b>✓ 完成</b><span>2 项已粘贴到「归档」</span></div>
+
+      <div class="keys">
+        <span class="kbd" data-k="s">s</span><span class="cap"><span>标记</span></span>
+        <span class="sep"></span>
+        <span class="kbd" data-k="y">y</span><span class="cap"><span>复制</span></span>
+        <span class="sep"></span>
+        <span class="kbd" data-k="l">l</span><span class="cap"><span>进入归档</span></span>
+        <span class="sep"></span>
+        <span class="kbd" data-k="p">p</span><span class="cap"><span>粘贴</span></span>
+      </div>
+      <a class="skip" href="#" data-skip="l5"><span>跳过这关</span></a>
+    </article>
+
+    <!-- ============ 第 6 关 ============ -->
+    <article class="lesson" id="l6" data-key="l6">
+      <div class="lesson-top">
+        <span class="lesson-no">06</span>
+        <div class="lesson-t">
+          <h3>i：终端就在状态栏上面</h3>
+          <p>按 <code>i</code> 展开终端，它已经在当前目录里了。<code>⌘+</code> / <code>⌘-</code> 调高度；在终端里 <code>cd</code>，三栏跟着走。</p>
+        </div>
+        <span class="lesson-state" data-state>未完成</span>
+      </div>
+
+      <div class="sandbox" id="l6box">
+        <div class="pane" style="opacity:.5">
+          <div class="pane-head"><span>父目录</span><span>2</span></div>
+          <ul><li><i class="ico"></i><span>Home</span></li><li class="cur"><i class="ico"></i><span>项目</span></li></ul>
+        </div>
+        <div class="pane">
+          <div class="pane-head"><span>当前 · 项目</span><span>3 项</span></div>
+          <ul>
+            <li class="cur"><i class="ico"></i><span>README.md</span><span class="sz">1.2K</span></li>
+            <li class="dir"><i class="ico"></i><span>design</span><span class="sz">—</span></li>
+            <li class="dir"><i class="ico"></i><span>src</span><span class="sz">—</span></li>
+          </ul>
+          <div class="pane-hint"><span>按 i 收放终端</span></div>
+        </div>
+        <div class="pane">
+          <div class="pane-head"><span>预览</span><span>MD</span></div>
+          <div class="preview">
+            <b>README.md</b>
+            <div class="ln a"></div><div class="ln b"></div><div class="ln c"></div>
+          </div>
+        </div>
+        <div class="term" id="l6term">
+          <div class="term-in" id="l6out">
+            <div><span class="pr">~/项目</span> <span>❯</span> <span id="l6line"></span><i class="cursor"></i></div>
+          </div>
+        </div>
+        <div class="statusbar"><span id="l6echo">按 i 展开终端</span><span class="chip" id="l6chip">TERM OFF</span></div>
+      </div>
+
+      <div class="keys">
+        <span class="kbd" data-k="i">i</span><span class="cap"><span>收放终端</span></span>
+        <span class="sep"></span>
+        <span class="cap"><span>展开后输入 </span></span>
+        <span class="kbd">pwd</span><span class="cap"><span>再按 Enter</span></span>
+      </div>
+      <a class="skip" href="#" data-skip="l6"><span>跳过这关</span></a>
+    </article>
+
+  </div>
+</section>
+
+<section class="finish">
+  <div class="wrap">
+    <div class="finish-card">
+      <img class="fish-run" id="fish" src="../assets/zebrafish-icon.png" alt="">
+      <h2>六关结束。<em>现在轮到你自己的文件夹了。</em></h2>
+      <div class="finish-grid">
+        <div>
+          <ul class="recap">
+            <li><span class="kbd">j k</span><span>上下移动焦点</span></li>
+            <li><span class="kbd">h l</span><span>返回 / 进入</span></li>
+            <li><span class="kbd">Space</span><span>就地搜索</span></li>
+            <li><span class="kbd">s y p</span><span>标记 / 复制 / 粘贴</span></li>
+            <li><span class="kbd">i</span><span>终端面板</span></li>
+            <li><span class="kbd">~</span><span>全部键位</span></li>
+          </ul>
+          <div class="badge" id="badge"><i></i><span>六关通关 · 键盘优先</span></div>
+          <div class="dl">
+            <a class="btn btn-primary" href="https://github.com/stanleylog/zebrafish/releases/download/v0.5.0/Zebrafish-0.5.0.dmg" download><span>下载 0.5.0（DMG）</span><span class="arrow">↓</span></a>
+            <a class="btn btn-ghost" href="../index.html"><span>回到官网</span></a>
+          </div>
+          <div class="finish-note"><span>macOS 13+ · Apple Silicon · 首次打开需右键「打开」</span></div>
+        </div>
+        <div class="qr">
+          <img src="../assets/qr-download.png" alt="扫码下载 Zebrafish 0.5.0">
+          <span>扫码下载 0.5.0</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<div class="pad" id="pad"><b>点键</b></div>
+
+<script>
+(function(){
+  var $ = function(s, r){ return (r || document).querySelector(s); };
+  var $$ = function(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  var LESSONS = ['l1','l2','l3','l4','l5','l6'];
+  var done = { l1:false, l2:false, l3:false, l4:false, l5:false, l6:false };
+  var active = null;
+
+  /* ---------- 进度 ---------- */
+  function refreshProgress(){
+    var n = LESSONS.filter(function(k){ return done[k]; }).length;
+    $('#pcount').textContent = n + ' / 6';
+    $('#pbar').style.width = (n / 6 * 100) + '%';
+    if (n === 6 && !document.body.dataset.won){
+      document.body.dataset.won = '1';
+      $('#badge').classList.add('on');
+      var f = $('#fish');
+      f.classList.remove('go');
+      void f.offsetWidth;
+      f.classList.add('go');
+    }
+  }
+  function complete(k, msg){
+    if (done[k]) return;
+    done[k] = true;
+    var el = document.getElementById(k);
+    el.classList.add('done');
+    var st = $('[data-state]', el);
+    if (st) st.textContent = '已通过';
+    refreshProgress();
+    if (msg) toast(el, msg);
+  }
+  function toast(el, msg){
+    var t = $('.toast', el);
+    if (t){ t.classList.add('on'); $('span', t).textContent = msg; }
+  }
+
+  /* ---------- 第 1 关 ---------- */
+  var l1seen = {};
+  var L1 = {
+    readme:{type:'MD', name:'README.md', lines:['a','b','c','b']},
+    design:{type:'SKETCH', name:'设计稿.sketch', lines:['c','a','b']},
+    keymap:{type:'DSL', name:'keymap.dsl', lines:['a','b','b']},
+    shot:{type:'PNG', name:'截图.png', lines:['a','c','b','a']}
+  };
+  $('#l1list').addEventListener('click', function(e){
+    var li = e.target.closest('li'); if (!li) return;
+    $$('#l1list li').forEach(function(x){ x.classList.remove('cur'); });
+    li.classList.add('cur');
+    var key = li.getAttribute('data-file');
+    var d = L1[key];
+    $('#l1type').textContent = d.type;
+    var html = '<b>' + d.name + '</b>';
+    d.lines.forEach(function(c){ html += '<div class="ln ' + c + '"></div>'; });
+    $('#l1preview').innerHTML = html;
+    l1seen[key] = true;
+    var n = Object.keys(l1seen).length;
+    $('#l1chip').textContent = Math.min(n, 2) + ' / 2';
+    if (n >= 2) complete('l1');
+  });
+
+  /* ---------- 第 2 关 ---------- */
+  var L2FILES = [
+    {n:'设计稿.sketch', s:'8.4M', dir:false},
+    {n:'src', s:'—', dir:true},
+    {n:'README.md', s:'1.2K', dir:false},
+    {n:'keymap.dsl', s:'158B', dir:false},
+    {n:'截图.png', s:'2.1M', dir:false},
+    {n:'归档', s:'—', dir:true}
+  ];
+  var l2cur = 0;
+  function renderL2(){
+    var html = '';
+    L2FILES.forEach(function(f, i){
+      html += '<li class="' + (i === l2cur ? 'cur ' : '') + (f.dir ? 'dir' : '') + '">' +
+        '<i class="ico"></i><span>' + f.n + '</span><span class="sz">' + f.s + '</span></li>';
+    });
+    $('#l2list').innerHTML = html;
+    $('#l2pos').textContent = (l2cur + 1) + ' / ' + L2FILES.length;
+    $('#l2pv').textContent = L2FILES[l2cur].n;
+    if (L2FILES[l2cur].n === 'README.md') complete('l2');
+  }
+  renderL2();
+
+  /* ---------- 第 3 关 ---------- */
+  var L3TREE = {
+    '项目': [
+      {n:'design', dir:true}, {n:'src', dir:true}, {n:'README.md', s:'1.2K'}
+    ],
+    '项目/design': [
+      {n:'首页.fig', s:'4.2M'}, {n:'图标.svg', s:'12K'}, {n:'导出', dir:true}
+    ],
+    '项目/src': [
+      {n:'App.swift', s:'3.1K'}, {n:'Keymap.swift', s:'9.8K'}
+    ]
+  };
+  var l3path = '项目';
+  var l3cur = 2;
+  var l3entered = 0, l3backed = 0;
+  function renderL3(){
+    var items = L3TREE[l3path];
+    if (l3cur > items.length - 1) l3cur = items.length - 1;
+    if (l3cur < 0) l3cur = 0;
+    var html = '';
+    items.forEach(function(f, i){
+      html += '<li class="' + (i === l3cur ? 'cur ' : '') + (f.dir ? 'dir' : '') + '">' +
+        '<i class="ico"></i><span>' + f.n + '</span><span class="sz">' + (f.s || '—') + '</span></li>';
+    });
+    $('#l3list').innerHTML = html;
+    $('#l3path').textContent = '当前 · ' + l3path.split('/').pop();
+    $('#l3count').textContent = items.length + ' 项';
+    var parts = l3path.split('/');
+    var parent = parts.length > 1 ? parts[parts.length - 2] : 'Home';
+    $('#l3left').innerHTML = '<li class="cur"><i class="ico"></i><span>' + parent + '</span></li>' +
+      (parts.length > 1 ? '<li><i class="ico"></i><span>' + parts[0] + '</span></li>' : '<li><i class="ico"></i><span>归档</span></li>');
+    var cur = items[l3cur];
+    $('#l3pv').innerHTML = '<b>' + cur.n + '</b><div class="ln a"></div><div class="ln b"></div><div class="ln c"></div>';
+    $('#l3type').textContent = cur.dir ? 'DIR' : (cur.n.split('.').pop() || '').toUpperCase();
+    $('#l3hint').innerHTML = '<span>' + (cur.dir ? '按 l 进入 ' + cur.n : '按 j / k 换个文件') + '</span>';
+    $('#l3hint2').textContent = l3entered === 0 ? '进去一次、再退回来' : (l3backed === 0 ? '很好，现在按 h 退回去' : '进出都有了');
+    if (l3entered > 0 && l3backed > 0) complete('l3');
+  }
+  function l3go(depth){
+    var items = L3TREE[l3path];
+    var cur = items[l3cur];
+    if (!cur.dir) return;
+    var next = l3path + '/' + cur.n;
+    if (L3TREE[next]){
+      l3path = next; l3cur = 0; l3entered++;
+      renderL3();
+    }
+  }
+  function l3up(){
+    if (l3path.indexOf('/') === -1) return;
+    l3path = l3path.split('/').slice(0, -1).join('/');
+    l3cur = 0; l3backed++;
+    renderL3();
+  }
+  renderL3();
+
+  /* ---------- 第 4 关 ---------- */
+  var L4FILES = ['README.md','设计稿.sketch','keymap.dsl','截图.png','notes.txt','归档'];
+  var l4mode = 'NORMAL', l4q = '';
+  function renderL4(){
+    var list = L4FILES.filter(function(n){
+      return !l4q || n.toLowerCase().indexOf(l4q.toLowerCase()) > -1;
+    });
+    var html = '';
+    for (var i = 0; i < list.length; i++){
+      html += '<li class="' + (i === 0 ? 'cur' : '') + '"><i class="ico"></i><span>' + list[i] + '</span></li>';
+    }
+    if (!list.length) html = '<li style="opacity:.5"><i class="ico"></i><span>无匹配</span></li>';
+    $('#l4list').innerHTML = html;
+    $('#l4count').textContent = list.length + ' 项';
+    var chip = $('#l4chip');
+    chip.textContent = l4mode + (l4mode === 'SEARCH' ? ' · ' + (l4q || '…') : '');
+    chip.className = 'chip' + (l4mode === 'SEARCH' ? ' search' : '');
+    $('#l4echo').textContent = l4mode === 'SEARCH'
+      ? 'SEARCH · 输入关键字，Esc 退出'
+      : 'NORMAL · 等待 Space';
+    $('#l4pvt').textContent = list.length ? list[0] : '—';
+    $('#l4hint').innerHTML = '<span>' + (l4mode === 'SEARCH' ? '正在搜索：' + (l4q || '…') : '按 Space 开始搜索，输入 md') + '</span>';
+    if (l4q.toLowerCase() === 'md' && list.length === 1) l4matched = true;
+  }
+  var l4matched = false;
+  renderL4();
+
+  /* ---------- 第 5 关 ---------- */
+  var L5HOME = [
+    {n:'设计稿.sketch', s:'8.4M'}, {n:'notes.md', s:'2.4K'},
+    {n:'截图.png', s:'2.1M'}, {n:'归档', dir:true}
+  ];
+  var L5ARCH = [{n:'旧稿.sketch', s:'6.1M'}, {n:'草稿.png', s:'900K'}];
+  var l5in = false, l5cur = 0, l5marks = {}, l5clip = [];
+  function l5items(){ return l5in ? L5ARCH : L5HOME; }
+  function renderL5(){
+    var items = l5items();
+    if (l5cur > items.length - 1) l5cur = items.length - 1;
+    var html = '';
+    items.forEach(function(f, i){
+      var mk = l5marks[(l5in ? 'a:' : 'h:') + f.n];
+      html += '<li class="' + (i === l5cur ? 'cur ' : '') + (f.dir ? 'dir ' : '') + (mk ? 'marked' : '') + '">' +
+        '<i class="ico"></i><span>' + f.n + '</span><span class="sz">' + (f.s || '—') + '</span></li>';
+    });
+    $('#l5list').innerHTML = html;
+    $('#l5path').textContent = '当前 · ' + (l5in ? '归档' : '项目');
+    $('#l5count').textContent = items.length + ' 项';
+    var mkCount = Object.keys(l5marks).filter(function(k){ return l5marks[k]; }).length;
+    var chip = $('#l5chip');
+    chip.textContent = mkCount + ' 已标记';
+    chip.className = 'chip' + (mkCount ? ' ok' : '');
+    var clipHtml = '';
+    if (l5clip.length){
+      l5clip.forEach(function(n){ clipHtml += '<li><i class="ico"></i><span>' + n + '</span></li>'; });
+      $('#l5clipn').textContent = l5clip.length + ' 项';
+    } else {
+      clipHtml = '<li style="opacity:.45"><i class="ico"></i><span>—</span></li>';
+      $('#l5clipn').textContent = '空';
+    }
+    $('#l5clip').innerHTML = clipHtml;
+    var cur = items[l5cur];
+    $('#l5pvt').textContent = cur ? cur.n : '—';
+    $('#l5hint').innerHTML = '<span>' + (mkCount === 0 ? '按 s 标记两个文件' : (l5clip.length ? '按 l 进入归档，再按 p 粘贴' : '按 y 复制它们')) + '</span>';
+    $('#l5echo').textContent = l5clip.length ? ('已复制 ' + l5clip.length + ' 项，等你去粘贴') : '按 s 标记文件';
+  }
+  renderL5();
+
+  /* ---------- 第 6 关 ---------- */
+  var l6open = false, l6buf = '';
+  function renderL6(){
+    $('#l6term').classList.toggle('open', l6open);
+    $('#l6line').textContent = l6buf;
+    var chip = $('#l6chip');
+    chip.textContent = l6open ? 'TERM ON' : 'TERM OFF';
+    chip.className = 'chip' + (l6open ? ' ok' : '');
+    $('#l6echo').textContent = l6open ? '终端已就位 · 输入 pwd 回车' : '按 i 展开终端';
+  }
+  renderL6();
+
+  /* ---------- 键盘路由 ---------- */
+  function press(k){
+    if (!active) return false;
+
+    if (active === 'l2'){
+      if (k === 'j' || k === 'ArrowDown'){ l2cur = Math.min(l2cur + 1, L2FILES.length - 1); renderL2(); return true; }
+      if (k === 'k' || k === 'ArrowUp'){ l2cur = Math.max(l2cur - 1, 0); renderL2(); return true; }
+      return false;
+    }
+
+    if (active === 'l3'){
+      if (k === 'j'){ l3cur = Math.min(l3cur + 1, L3TREE[l3path].length - 1); renderL3(); return true; }
+      if (k === 'k'){ l3cur = Math.max(l3cur - 1, 0); renderL3(); return true; }
+      if (k === 'l'){ l3go(); return true; }
+      if (k === 'h'){ l3up(); return true; }
+      return false;
+    }
+
+    if (active === 'l4'){
+      if (l4mode === 'NORMAL'){
+        if (k === ' '){ l4mode = 'SEARCH'; l4q = ''; renderL4(); return true; }
+        return false;
+      }
+      if (k === 'Escape'){
+        if (l4matched) complete('l4');
+        l4mode = 'NORMAL'; l4q = ''; renderL4(); return true;
+      }
+      if (k === 'Backspace'){ l4q = l4q.slice(0, -1); renderL4(); return true; }
+      if (k.length === 1){ l4q += k; renderL4(); return true; }
+      return false;
+    }
+
+    if (active === 'l5'){
+      var items = l5items();
+      if (k === 'j'){ l5cur = Math.min(l5cur + 1, items.length - 1); renderL5(); return true; }
+      if (k === 'k'){ l5cur = Math.max(l5cur - 1, 0); renderL5(); return true; }
+      if (k === 's'){
+        var f = items[l5cur];
+        if (f && !f.dir){
+          var key = (l5in ? 'a:' : 'h:') + f.n;
+          l5marks[key] = !l5marks[key];
+          renderL5();
+        }
+        return true;
+      }
+      if (k === 'y'){
+        l5clip = items.filter(function(x){
+          return !x.dir && l5marks[(l5in ? 'a:' : 'h:') + x.n];
+        }).map(function(x){ return x.n; });
+        renderL5();
+        return true;
+      }
+      if (k === 'l'){
+        var cur = items[l5cur];
+        if (cur && cur.dir){ l5in = true; l5cur = 0; renderL5(); }
+        return true;
+      }
+      if (k === 'h'){
+        if (l5in){ l5in = false; l5cur = 0; renderL5(); }
+        return true;
+      }
+      if (k === 'p'){
+        if (l5in && l5clip.length){
+          complete('l5', l5clip.length + ' 项已粘贴到「归档」');
+          l5clip = [];
+          renderL5();
+        }
+        return true;
+      }
+      return false;
+    }
+
+    if (active === 'l6'){
+      if (k === 'i'){ l6open = !l6open; l6buf = ''; renderL6(); return true; }
+      if (!l6open) return false;
+      if (k === 'Enter'){
+        if (l6buf.trim() === 'pwd'){
+          var out = document.getElementById('l6out');
+          if (!document.getElementById('l6res')){
+            var d = document.createElement('div');
+            d.id = 'l6res';
+            d.className = 'out';
+            d.textContent = '/Users/you/项目';
+            out.insertBefore(d, out.firstChild.nextSibling);
+          }
+          l6buf = '';
+          renderL6();
+          complete('l6');
+          return true;
+        }
+        l6buf = '';
+        renderL6();
+        return true;
+      }
+      if (k === 'Backspace'){ l6buf = l6buf.slice(0, -1); renderL6(); return true; }
+      if (k.length === 1){ l6buf += k; renderL6(); return true; }
+      return false;
+    }
+
+    return false;
+  }
+
+  document.addEventListener('keydown', function(e){
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    var k = e.key;
+    if (k === ' ' || k === 'Backspace' || k === 'ArrowDown' || k === 'ArrowUp'){
+      if (press(k)) e.preventDefault();
+      return;
+    }
+    if (k.length === 1 || k === 'Escape' || k === 'Enter'){
+      if (press(k)) e.preventDefault();
+    }
+  });
+
+  $$('[data-k]').forEach(function(el){
+    el.addEventListener('click', function(){
+      var owner = el.closest('.lesson');
+      if (owner) active = owner.getAttribute('data-key');
+      var k = el.getAttribute('data-k');
+      press(k === 'Space' ? ' ' : k);
+      el.classList.add('hit');
+      setTimeout(function(){ el.classList.remove('hit'); }, 180);
+    });
+  });
+
+  /* ---------- 跳过 ---------- */
+  $$('[data-skip]').forEach(function(a){
+    a.addEventListener('click', function(e){
+      e.preventDefault();
+      complete(a.getAttribute('data-skip'));
+    });
+  });
+
+  /* ---------- 当前关卡 ---------- */
+  /* 谁最适合接管键盘：可见面积最大、且最靠近屏幕中线的关卡 */
+  function pickActive(){
+    var vh = window.innerHeight, mid = vh / 2;
+    var best = null, bestScore = -1;
+    $$('.lesson').forEach(function(el){
+      var r = el.getBoundingClientRect();
+      var visible = Math.min(r.bottom, vh) - Math.max(r.top, 0);
+      if (visible <= 0) return;
+      var score = visible - Math.abs((r.top + r.bottom) / 2 - mid) * 0.25;
+      if (score > bestScore){ bestScore = score; best = el; }
+    });
+    if (!best) return;
+    var key = best.getAttribute('data-key');
+    if (key === active) return;
+    $$('.lesson').forEach(function(x){ x.classList.remove('active'); });
+    best.classList.add('active');
+    active = key;
+    updatePad();
+  }
+  var rafPending = false;
+  function onScroll(){
+    if (rafPending) return;
+    rafPending = true;
+    requestAnimationFrame(function(){ rafPending = false; pickActive(); });
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  window.addEventListener('load', pickActive);
+  pickActive();
+
+  /* ---------- 虚拟键帽（触屏） ---------- */
+  var PAD = {
+    l1:[], l2:['j','k'], l3:['h','l'],
+    l4:['Space','Esc'], l5:['s','y','l','p'], l6:['i','pwd','Enter']
+  };
+  var isTouch = window.matchMedia('(hover:none)').matches;
+  function updatePad(){
+    var pad = $('#pad');
+    if (!isTouch){ pad.style.display = 'none'; return; }
+    var keys = PAD[active] || [];
+    pad.innerHTML = '<b>点键</b>';
+    if (!keys.length){ pad.style.display = 'none'; return; }
+    pad.style.display = '';
+    keys.forEach(function(k){
+      var b = document.createElement('button');
+      b.textContent = k;
+      b.addEventListener('click', function(){
+        if (k === 'pwd'){ l6buf = 'pwd'; renderL6(); return; }
+        press(k === 'Space' ? ' ' : (k === 'Esc' ? 'Escape' : k));
+      });
+      pad.appendChild(b);
+    });
+  }
+  if (isTouch) updatePad();
+  refreshProgress();
+})();
+</script>
+</body>
+</html>

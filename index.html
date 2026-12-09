@@ -327,6 +327,29 @@ blockquote em{font-style:normal;color:var(--blue)}
 .key-tile small{display:block;margin-top:9px;font-family:var(--mono);font-size:8.5px;letter-spacing:.03em;color:rgba(255,255,255,.36);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .key-tile.wide{grid-column:span 2}
 
+/* ---------- learn band ---------- */
+.lc{padding:92px 0 4px;background:var(--paper)}
+.lc-in{display:grid;grid-template-columns:1fr 1.02fr;gap:64px;align-items:center}
+.lc .eyebrow{color:#0f9c8c}
+.lc h2{margin:15px 0 14px;font-size:clamp(30px,3.6vw,44px);line-height:1.14;letter-spacing:-.05em;font-weight:620}
+.lc h2 em{font-style:normal;color:#0e9d8c}
+.lc p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.85;max-width:410px}
+.lc-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:26px}
+.lc-actions .btn-primary{background:var(--ink);color:#fff;box-shadow:0 12px 26px rgba(13,23,38,.16)}
+.lc-actions .btn-primary:hover{box-shadow:0 16px 32px rgba(13,23,38,.22)}
+.lc-note{font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;color:var(--faint)}
+.lc-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.lc-item{display:flex;align-items:center;gap:13px;padding:12px 2px;border-bottom:1px solid var(--line)}
+.lc-item i{font-style:normal;font-family:var(--mono);font-size:10px;color:var(--faint);width:18px;flex:none}
+.lc-item b{font-weight:560;font-size:13.5px;letter-spacing:-.01em}
+.lc-item small{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.04em;color:var(--faint);margin-top:3px}
+.lc-k{margin-left:auto;display:flex;gap:5px;flex:none}
+.lc-lab{font-family:var(--mono);font-size:9px;letter-spacing:.05em;color:var(--faint)}
+.lc-k .kbd{height:25px;min-width:25px;font-size:10.5px;padding:0 7px;border-radius:6px;box-shadow:0 2px 0 #c3ced9}
+@media (max-width:920px){
+  .lc{padding:64px 0 2px}
+  .lc-in{grid-template-columns:1fr;gap:34px}
+}
 /* ---------- final ---------- */
 .final{padding:100px 0 84px}
 .final-card{
@@ -465,6 +488,7 @@ blockquote em{font-style:normal;color:var(--blue)}
       <a href="#features"><span>功能</span></a>
       <a href="#keys"><span>键位</span></a>
       <a href="#design"><span>设计</span></a>
+      <a href="learn/"><span>上手课</span></a>
       <a href="#start"><span>开始</span></a>
     </nav>
       </div>
@@ -672,6 +696,29 @@ Indexer.swift</div></div>
         <div class="key-tile"><span class="kbd">⌘ ⇧ P</span><small>打开动作面板</small></div>
         <div class="key-tile"><span class="kbd">~</span><small>快捷键帮助</small></div>
       </div>
+    </div>
+  </section>
+
+
+  <section class="lc" id="course">
+    <div class="wrap lc-in">
+      <div class="lc-copy reveal">
+        <div class="eyebrow"><span class="dot"></span><span>04 / LEARN BY DOING</span></div>
+        <h2>五分钟，<br>先<em>真正按下</em>六次键。</h2>
+        <p>光看键位表记不住。这门课把你放进一个只有几个文件夹的小窗口里：每一关都要你真的按键才过得去，按错也不扣分，卡住了可以跳过。</p>
+        <div class="lc-actions">
+          <a class="btn btn-primary" href="learn/"><span>开始第 1 关</span><span class="arrow">→</span></a>
+          <span class="lc-note"><span>6 关 · 约 5 分钟 · 无需安装</span></span>
+        </div>
+      </div>
+      <ul class="lc-list reveal">
+        <li class="lc-item"><i>01</i><b><span>三块玻璃</span><small>父目录 / 当前目录 / 预览</small></b><span class="lc-k"><span class="lc-lab">无需按键</span></span></li>
+        <li class="lc-item"><i>02</i><b><span>手不离主键区</span><small>上下移动焦点</small></b><span class="lc-k"><span class="kbd">j</span><span class="kbd">k</span></span></li>
+        <li class="lc-item"><i>03</i><b><span>进出目录</span><small>返回 / 进入文件夹</small></b><span class="lc-k"><span class="kbd">h</span><span class="kbd">l</span></span></li>
+        <li class="lc-item"><i>04</i><b><span>搜索是一个模式</span><small>就地过滤，Esc 回 NORMAL</small></b><span class="lc-k"><span class="kbd">Space</span></span></li>
+        <li class="lc-item"><i>05</i><b><span>批量搬运</span><small>标记 / 复制 / 粘贴</small></b><span class="lc-k"><span class="kbd">s</span><span class="kbd">y</span><span class="kbd">p</span></span></li>
+        <li class="lc-item"><i>06</i><b><span>终端在状态栏上面</span><small>当前目录直接打开</small></b><span class="lc-k"><span class="kbd">i</span></span></li>
+      </ul>
     </div>
   </section>
 
