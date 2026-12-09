@@ -2,7 +2,7 @@
 
 **键盘优先的 macOS 文件管理器。**
 
-[产品主页](https://zebrafish.stanleylog.com) · [问题与建议](https://github.com/stanleylog/zebrafish/issues) · [常用快捷键](#常用快捷键)
+[产品主页](https://zebrafish.stanleylog.com) · [5 分钟上手课](https://zebrafish.stanleylog.com/learn/) · [问题与建议](https://github.com/stanleylog/zebrafish/issues) · [常用快捷键](#常用快捷键)
 
 <img src="assets/zebrafish-app.jpg" alt="Zebrafish 三栏界面：三个页签、文件列表与 Markdown 预览" width="760">
 
@@ -20,6 +20,8 @@ Zebrafish 把 Finder 里来回点击的路径压缩成几次按键：三栏同�
 - **中英双语**：菜单、快捷键、面板、状态提示、预览与文件类型名跟随系统语言，不中英混排。
 
 ## 三分钟上手
+
+想在浏览器里边按边学？[五分钟上手课](https://zebrafish.stanleylog.com/learn/) 有六关，每关都要真的按键才算过，不用安装。
 
 1. 用 `j` / `k` 选中文件，`h` / `l` 返回上级或进入文件夹。
 2. 按 `Space` 输入关键词，内联搜索会即时过滤；`Esc` 关闭搜索回到普通模式。
