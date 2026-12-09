@@ -58,6 +58,20 @@ Zebrafish 把 Finder 里来回点击的路径压缩成几次按键：三栏同�
 
 Zebrafish 不联网、不上传文件，也不包含统计或广告 SDK。文件名、目录名、路径和配置只留在你的 Mac 上。
 
+## 常见问题
+
+**支持 Intel Mac 吗？**
+当前开发版只提供 Apple Silicon 构建，要求 macOS 13 及以上。
+
+**会上传我的文件吗？**
+不会。Zebrafish 不联网、不上传文件，也不包含统计或广告 SDK。
+
+**为什么公开下载还没开放？**
+当前仍在开发版阶段，下载入口会在[产品主页](https://zebrafish.stanleylog.com)开放。
+
+**配置改坏了怎么恢复？**
+删除 `~/.config/zebrafish/config.dsl`，下次启动会回到默认键位与配色；收藏夹和页签在 `state.json`，不会被一起清掉。
+
 ## 这个仓库是什么
 
 这是 Zebrafish 的**产品主页仓库**，对应 <https://github.com/stanleylog/zebrafish>：
