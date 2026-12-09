@@ -4,7 +4,7 @@
 
 [产品主页](https://zebrafish.stanleylog.com) · [问题与建议](https://github.com/stanleylog/zebrafish/issues) · [常用快捷键](#常用快捷键)
 
-<img src="assets/zebrafish-app.jpg" alt="Zebrafish 三栏界面：三个页签、文件列表与 Markdown 预览" width="100%">
+<img src="assets/zebrafish-app.jpg" alt="Zebrafish 三栏界面：三个页签、文件列表与 Markdown 预览" width="760">
 
 Zebrafish 把 Finder 里来回点击的路径压缩成几次按键：三栏同屏、多页签、Vim 风格键位、即时预览、批量任务和终端面板。界面由 Swift + AppKit 原生绘制，不嵌入 WebView，不上传任何文件。
 
