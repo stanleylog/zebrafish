@@ -43,7 +43,7 @@ Zebrafish 把 Finder 里来回点击的路径压缩成几次按键：三栏同�
 ## 系统要求与获取
 
 - macOS 13 及以上，Apple Silicon。
-- 当前版本 `0.5.0 (build 28)`，应用约 5.7 MB。
+- 当前版本 `0.6.0 (build 29)`，应用约 5.7 MB。
 - 公开下载尚未开放，获取入口以[产品主页](https://zebrafish.stanleylog.com)为准。
 - 本仓库只放产品主页与静态资源，不包含 macOS 应用源码，也不提供安装包。
 
