@@ -6,7 +6,7 @@
 
 <img src="assets/zebrafish-app.jpg" alt="Zebrafish 三栏界面：三个页签、文件列表与 Markdown 预览" width="760">
 
-Zebrafish 把 Finder 里来回点击的路径压缩成几次按键：三栏同屏、多页签、Vim 风格键位、即时预览、批量任务和终端面板。界面由 Swift + AppKit 原生绘制，不嵌入 WebView，不上传任何文件。
+Zebrafish 把 Finder 里来回点击的路径压缩成几次按键：三栏同屏、多页签、Vim 风格键位、即时预览、批量任务和终端面板。界面由 Swift + AppKit 原生绘制，不嵌入 WebView，除了检查自动更新，不访问网络、不上传任何文件。
 
 ## 现在能做什么
 
@@ -18,6 +18,7 @@ Zebrafish 把 Finder 里来回点击的路径压缩成几次按键：三栏同�
 - **终端面板**：`i` 或 `⌘D` 收放，工作目录与文件列表双向同步。
 - **三套主题**：Light / 暖白色 / Dark，选择会记住。
 - **中英双语**：菜单、快捷键、面板、状态提示、预览与文件类型名跟随系统语言，不中英混排。
+- **自动更新**：启动后静默检查 GitHub 最新 Release，App 菜单可随时手动检查；发现新版本在应用内下载 DMG、校验 SHA-256 与签名，通过后在访达打开安装卷，由你拖进「应用程序」。
 
 ## 三分钟上手
 
@@ -43,9 +44,9 @@ Zebrafish 把 Finder 里来回点击的路径压缩成几次按键：三栏同�
 ## 系统要求与获取
 
 - macOS 13 及以上，Apple Silicon。
-- 当前版本 `0.6.1 (build 30)`，应用约 5.7 MB。
-- 公开下载尚未开放，获取入口以[产品主页](https://zebrafish.stanleylog.com)为准。
-- 本仓库只放产品主页与静态资源，不包含 macOS 应用源码，也不提供安装包。
+- 当前版本 `0.6.1 (build 30)`，应用约 5.7 MB，DMG 3.9 MB。
+- 在[产品主页](https://zebrafish.stanleylog.com) 或 [GitHub Releases](https://github.com/stanleylog/zebrafish/releases/latest) 下载 DMG，首次打开需右键「打开」。
+- 本仓库只放产品主页、使用说明与静态资源，不包含 macOS 应用源码；安装包通过 Releases 发布。
 
 ## 配置与隐私
 
@@ -58,18 +59,18 @@ Zebrafish 把 Finder 里来回点击的路径压缩成几次按键：三栏同�
 
 删除 `config.dsl` 会回到默认键位；旧版 `favorites.json`、`doc-tabs.json`、`window.json` 会在首次启动时自动合并进 `state.json`，原文件移到 `legacy/` 备份。
 
-Zebrafish 不联网、不上传文件，也不包含统计或广告 SDK。文件名、目录名、路径和配置只留在你的 Mac 上。
+Zebrafish 只在检查自动更新时访问 GitHub Releases，不上传文件，也不包含统计或广告 SDK。文件名、目录名、路径和配置只留在你的 Mac 上。
 
 ## 常见问题
 
 **支持 Intel Mac 吗？**
-当前开发版只提供 Apple Silicon 构建，要求 macOS 13 及以上。
+当前版本只提供 Apple Silicon 构建，要求 macOS 13 及以上。
 
 **会上传我的文件吗？**
-不会。Zebrafish 不联网、不上传文件，也不包含统计或广告 SDK。
+不会。Zebrafish 只在检查自动更新时访问 GitHub Releases，不上传任何文件，也不包含统计或广告 SDK。
 
-**为什么公开下载还没开放？**
-当前仍在开发版阶段，下载入口会在[产品主页](https://zebrafish.stanleylog.com)开放。
+**从哪里下载、怎么更新？**
+打开[产品主页](https://zebrafish.stanleylog.com) 或 [GitHub Releases](https://github.com/stanleylog/zebrafish/releases/latest) 即可下载 DMG；应用启动后会自动检查新版本，下载并校验通过后在访达打开安装卷，由你拖进「应用程序」。
 
 **配置改坏了怎么恢复？**
 删除 `~/.config/zebrafish/config.dsl`，下次启动会回到默认键位与配色；收藏夹和页签在 `state.json`，不会被一起清掉。
